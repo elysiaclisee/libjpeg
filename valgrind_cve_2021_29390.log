@@ -1,0 +1,120 @@
+==2198== Memcheck, a memory error detector
+==2198== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==2198== Using Valgrind-3.18.1 and LibVEX; rerun with -h for copyright info
+==2198== Command: /workspace/libjpeg-turbo-2.0.90/build-afl/djpeg -outfile /dev/null /workspace/clusterfuzz-testcase-5728375846731776.txt
+==2198== Parent PID: 0
+==2198== 
+==2198== Conditional jump or move depends on uninitialised value(s)
+==2198==    at 0x438770: decompress_smooth_data (jdcoefct.c:519)
+==2198==    by 0x447D57: process_data_simple_main (jdmainct.c:300)
+==2198==    by 0x4132DB: jpeg_read_scanlines (jdapistd.c:287)
+==2198==    by 0x405DFE: main (djpeg.c:810)
+==2198==  Uninitialised value was created by a heap allocation
+==2198==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==2198==    by 0x42EEC5: alloc_small (jmemmgr.c:318)
+==2198==    by 0x41C84A: get_sof (jdmarker.c:278)
+==2198==    by 0x4183BF: read_markers (jdmarker.c:998)
+==2198==    by 0x416CAC: consume_markers (jdinput.c:323)
+==2198==    by 0x4121B4: jpeg_consume_input (jdapimin.c:313)
+==2198==    by 0x4120A4: jpeg_read_header (jdapimin.c:261)
+==2198==    by 0x405C73: main (djpeg.c:671)
+==2198== 
+==2198== Conditional jump or move depends on uninitialised value(s)
+==2198==    at 0x4390CB: decompress_smooth_data (jdcoefct.c:608)
+==2198==    by 0x447D57: process_data_simple_main (jdmainct.c:300)
+==2198==    by 0x4132DB: jpeg_read_scanlines (jdapistd.c:287)
+==2198==    by 0x405DFE: main (djpeg.c:810)
+==2198==  Uninitialised value was created by a heap allocation
+==2198==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==2198==    by 0x42EEC5: alloc_small (jmemmgr.c:318)
+==2198==    by 0x41C84A: get_sof (jdmarker.c:278)
+==2198==    by 0x4183BF: read_markers (jdmarker.c:998)
+==2198==    by 0x416CAC: consume_markers (jdinput.c:323)
+==2198==    by 0x4121B4: jpeg_consume_input (jdapimin.c:313)
+==2198==    by 0x4120A4: jpeg_read_header (jdapimin.c:261)
+==2198==    by 0x405C73: main (djpeg.c:671)
+==2198== 
+==2198== Conditional jump or move depends on uninitialised value(s)
+==2198==    at 0x439120: decompress_smooth_data (jdcoefct.c:628)
+==2198==    by 0x447D57: process_data_simple_main (jdmainct.c:300)
+==2198==    by 0x4132DB: jpeg_read_scanlines (jdapistd.c:287)
+==2198==    by 0x405DFE: main (djpeg.c:810)
+==2198==  Uninitialised value was created by a heap allocation
+==2198==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==2198==    by 0x42EEC5: alloc_small (jmemmgr.c:318)
+==2198==    by 0x41C84A: get_sof (jdmarker.c:278)
+==2198==    by 0x4183BF: read_markers (jdmarker.c:998)
+==2198==    by 0x416CAC: consume_markers (jdinput.c:323)
+==2198==    by 0x4121B4: jpeg_consume_input (jdapimin.c:313)
+==2198==    by 0x4120A4: jpeg_read_header (jdapimin.c:261)
+==2198==    by 0x405C73: main (djpeg.c:671)
+==2198== 
+==2198== Conditional jump or move depends on uninitialised value(s)
+==2198==    at 0x439649: decompress_smooth_data (jdcoefct.c:648)
+==2198==    by 0x447D57: process_data_simple_main (jdmainct.c:300)
+==2198==    by 0x4132DB: jpeg_read_scanlines (jdapistd.c:287)
+==2198==    by 0x405DFE: main (djpeg.c:810)
+==2198==  Uninitialised value was created by a heap allocation
+==2198==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==2198==    by 0x42EEC5: alloc_small (jmemmgr.c:318)
+==2198==    by 0x41C84A: get_sof (jdmarker.c:278)
+==2198==    by 0x4183BF: read_markers (jdmarker.c:998)
+==2198==    by 0x416CAC: consume_markers (jdinput.c:323)
+==2198==    by 0x4121B4: jpeg_consume_input (jdapimin.c:313)
+==2198==    by 0x4120A4: jpeg_read_header (jdapimin.c:261)
+==2198==    by 0x405C73: main (djpeg.c:671)
+==2198== 
+==2198== Conditional jump or move depends on uninitialised value(s)
+==2198==    at 0x439676: decompress_smooth_data (jdcoefct.c:666)
+==2198==    by 0x447D57: process_data_simple_main (jdmainct.c:300)
+==2198==    by 0x4132DB: jpeg_read_scanlines (jdapistd.c:287)
+==2198==    by 0x405DFE: main (djpeg.c:810)
+==2198==  Uninitialised value was created by a heap allocation
+==2198==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==2198==    by 0x42EEC5: alloc_small (jmemmgr.c:318)
+==2198==    by 0x41C84A: get_sof (jdmarker.c:278)
+==2198==    by 0x4183BF: read_markers (jdmarker.c:998)
+==2198==    by 0x416CAC: consume_markers (jdinput.c:323)
+==2198==    by 0x4121B4: jpeg_consume_input (jdapimin.c:313)
+==2198==    by 0x4120A4: jpeg_read_header (jdapimin.c:261)
+==2198==    by 0x405C73: main (djpeg.c:671)
+==2198== 
+==2198== Conditional jump or move depends on uninitialised value(s)
+==2198==    at 0x439ABB: decompress_smooth_data (jdcoefct.c:685)
+==2198==    by 0x447D57: process_data_simple_main (jdmainct.c:300)
+==2198==    by 0x4132DB: jpeg_read_scanlines (jdapistd.c:287)
+==2198==    by 0x405DFE: main (djpeg.c:810)
+==2198==  Uninitialised value was created by a heap allocation
+==2198==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==2198==    by 0x42EEC5: alloc_small (jmemmgr.c:318)
+==2198==    by 0x41C84A: get_sof (jdmarker.c:278)
+==2198==    by 0x4183BF: read_markers (jdmarker.c:998)
+==2198==    by 0x416CAC: consume_markers (jdinput.c:323)
+==2198==    by 0x4121B4: jpeg_consume_input (jdapimin.c:313)
+==2198==    by 0x4120A4: jpeg_read_header (jdapimin.c:261)
+==2198==    by 0x405C73: main (djpeg.c:671)
+==2198== 
+==2198== Conditional jump or move depends on uninitialised value(s)
+==2198==    at 0x4390FF: decompress_smooth_data (jdcoefct.c:608)
+==2198==    by 0x447D57: process_data_simple_main (jdmainct.c:300)
+==2198==    by 0x4132DB: jpeg_read_scanlines (jdapistd.c:287)
+==2198==    by 0x405DFE: main (djpeg.c:810)
+==2198==  Uninitialised value was created by a heap allocation
+==2198==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==2198==    by 0x42EEC5: alloc_small (jmemmgr.c:318)
+==2198==    by 0x41C84A: get_sof (jdmarker.c:278)
+==2198==    by 0x4183BF: read_markers (jdmarker.c:998)
+==2198==    by 0x416CAC: consume_markers (jdinput.c:323)
+==2198==    by 0x4121B4: jpeg_consume_input (jdapimin.c:313)
+==2198==    by 0x4120A4: jpeg_read_header (jdapimin.c:261)
+==2198==    by 0x405C73: main (djpeg.c:671)
+==2198== 
+==2198== 
+==2198== HEAP SUMMARY:
+==2198==     in use at exit: 0 bytes in 0 blocks
+==2198==   total heap usage: 12 allocs, 12 frees, 2,135,530 bytes allocated
+==2198== 
+==2198== All heap blocks were freed -- no leaks are possible
+==2198== 
+==2198== For lists of detected and suppressed errors, rerun with: -s
+==2198== ERROR SUMMARY: 213 errors from 7 contexts (suppressed: 0 from 0)

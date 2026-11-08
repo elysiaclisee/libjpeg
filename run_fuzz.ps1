@@ -5,7 +5,7 @@ $WORKSPACE = $PSScriptRoot
 Write-Host "[*] Starting libjpeg-turbo fuzzing environment..."
 Write-Host "    Workspace: $WORKSPACE"
 
-docker run --cap-add=SYS_PTRACE -it --rm `
+docker run --privileged --security-opt seccomp=unconfined -it --rm `
     -v "${WORKSPACE}:/workspace" `
     -w /workspace `
     libjpeg-turbo-fuzz:latest /bin/bash

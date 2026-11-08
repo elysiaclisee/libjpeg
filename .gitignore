@@ -3,6 +3,12 @@ libjpeg-turbo-2.0.90/
 libjpeg-turbo-2.1.0/
 build-asan/
 **/build-asan/
+build-afl/
+**/build-afl/
+
+# Fuzzing outputs (temporary queue and state files)
+afl_out/
+afl_out_v2/
 
 # Crash dumps
 crashes/*
