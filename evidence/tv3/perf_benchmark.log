@@ -1,0 +1,9 @@
+=== 1. NATIVE ===
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.00
+	Maximum resident set size (kbytes): 2016
+=== 2. ASAN ===
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.00
+	Maximum resident set size (kbytes): 3740
+=== 3. VALGRIND ===
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:00.94
+	Maximum resident set size (kbytes): 55896
