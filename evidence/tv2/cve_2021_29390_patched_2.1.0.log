@@ -1,0 +1,29 @@
+$ /workspace/libjpeg-turbo-2.1.0/build-asan/djpeg -debug -outfile /dev/null /workspace/evidence/tv2/poc_cve_2021_29390.jpg
+libjpeg-turbo version 2.1.0 (build 20261107)
+Copyright (C) 2009-2021 D. R. Commander
+Copyright (C) 2015, 2020 Google, Inc.
+Copyright (C) 2019-2020 Arm Limited
+Copyright (C) 2015-2016, 2018 Matthieu Darbois
+Copyright (C) 2011-2016 Siarhei Siamashka
+Copyright (C) 2015 Intel Corporation
+Copyright (C) 2013-2014 Linaro Limited
+Copyright (C) 2013-2014 MIPS Technologies, Inc.
+Copyright (C) 2009, 2012 Pierre Ossman for Cendio AB
+Copyright (C) 2009-2011 Nokia Corporation and/or its subsidiary(-ies)
+Copyright (C) 1999-2006 MIYASAKA Masaru
+Copyright (C) 1991-2020 Thomas G. Lane, Guido Vollbeding
+
+Emulating The Independent JPEG Group's software, version 6b  27-Mar-1998
+
+Start of Image
+JFIF APP0 marker: version 1.01, density 1x1  0
+Define Quantization Table 0  precision 0
+Start Of Frame 0xc2: width=4, height=16, components=1
+    Component 1: 1hx1v q=0
+Define Huffman Table 0x00
+Start Of Scan: 1 components
+    Component 1: dc=0 ac=0
+  Ss=0, Se=0, Ah=0, Al=1
+Define Huffman Table 0x10
+End Of Image
+Exit code: 0

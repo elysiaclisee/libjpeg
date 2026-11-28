@@ -1,0 +1,21 @@
+Starting timed Radamsa fuzzing on /workspace/seeds/sample.gif -> cjpeg (2.0.90 + ASan)
+[!] CRASH FOUND!
+Iterations: 238
+Elapsed time: 34260 ms
+Exit code: 1
+--- Full ASan Output ---
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:457:54: runtime error: division by zero
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /workspace/libjpeg-turbo-2.0.90/jmemmgr.c:457:54 in 
+AddressSanitizer:DEADLYSIGNAL
+=================================================================
+==1233==ERROR: AddressSanitizer: FPE on unknown address 0x5b83e3606599 (pc 0x5b83e3606599 bp 0x7ffeca8d78f0 sp 0x7ffeca8d78a0 T0)
+    #0 0x5b83e3606599 in alloc_sarray /workspace/libjpeg-turbo-2.0.90/jmemmgr.c:457:54
+    #1 0x5b83e357f183 in start_input_gif /workspace/libjpeg-turbo-2.0.90/rdgif.c:504:24
+    #2 0x5b83e35785b4 in main /workspace/libjpeg-turbo-2.0.90/cjpeg.c:641:3
+    #3 0x7a274b2c5d8f in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+    #4 0x7a274b2c5e3f in __libc_start_main csu/../csu/libc-start.c:392:3
+    #5 0x5b83e34ba3a4 in _start (/workspace/libjpeg-turbo-2.0.90/build-asan/cjpeg-static+0xec3a4) (BuildId: e77defb71cfd3ce37133dfb06e2c08e9ab1e860a)
+
+AddressSanitizer can not provide additional info.
+SUMMARY: AddressSanitizer: FPE /workspace/libjpeg-turbo-2.0.90/jmemmgr.c:457:54 in alloc_sarray
+==1233==ABORTING

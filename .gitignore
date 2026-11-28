@@ -5,10 +5,14 @@ build-asan/
 **/build-asan/
 build-afl/
 **/build-afl/
+build-plain/
+**/build-plain/
 
 # Fuzzing outputs (temporary queue and state files)
 afl_out/
 afl_out_v2/
+evidence/tv2/afl_exp_*/
+evidence/tv2/afl_exp_*_run.log
 
 # Crash dumps
 crashes/*

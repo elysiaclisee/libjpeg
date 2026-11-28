@@ -1,0 +1,15 @@
+=== [1] VERIFY TV1 BUILD-ASAN BINARIES ===
+--- libjpeg-turbo-2.0.90/build-asan ---
+lrwxrwxrwx 1 root root      12 Nov  7 13:35 /workspace/libjpeg-turbo-2.0.90/build-asan/cjpeg -> cjpeg-static
+-rwxr-xr-x 1 root root 5874608 Nov  8 03:09 /workspace/libjpeg-turbo-2.0.90/build-asan/cjpeg-static
+lrwxrwxrwx 1 root root      12 Nov  7 13:35 /workspace/libjpeg-turbo-2.0.90/build-asan/djpeg -> djpeg-static
+-rwxr-xr-x 1 root root 6362160 Nov  8 03:09 /workspace/libjpeg-turbo-2.0.90/build-asan/djpeg-static
+libjpeg-turbo version 2.0.90 (build 20261107)
+ASan symbol (__asan_init) in cjpeg-static: 0000000000178970 T __asan_init
+--- libjpeg-turbo-2.1.0/build-asan ---
+lrwxrwxrwx 1 root root      12 Nov  7 13:38 /workspace/libjpeg-turbo-2.1.0/build-asan/cjpeg -> cjpeg-static
+-rwxr-xr-x 1 root root 3220648 Nov  7 13:38 /workspace/libjpeg-turbo-2.1.0/build-asan/cjpeg-static
+lrwxrwxrwx 1 root root      12 Nov  7 13:38 /workspace/libjpeg-turbo-2.1.0/build-asan/djpeg -> djpeg-static
+-rwxr-xr-x 1 root root 3316176 Nov  7 13:38 /workspace/libjpeg-turbo-2.1.0/build-asan/djpeg-static
+libjpeg-turbo version 2.1.0 (build 20261107)
+ASan symbol (__asan_init) in cjpeg-static: 00000000000b7970 T __asan_init
