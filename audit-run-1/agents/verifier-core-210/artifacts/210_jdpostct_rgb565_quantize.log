@@ -1,0 +1,23 @@
+=== CHECK 2: 2.1.0 JCS_RGB565 + quantize_colors ===
+--- 1-pass Valgrind ---
+==1584== Use of uninitialised value of size 8
+==1584==    at 0x115EE1: quantize_fs_dither (jquant1.c:678)
+==1584==    by 0x113B5C: post_process_1pass (jdpostct.c:150)
+==1584==    by 0x113D95: jinit_d_post_controller (jdpostct.c:288)
+==1584== Use of uninitialised value of size 8
+==1584==    at 0x115E2E: quantize_fs_dither (jquant1.c:678)
+==1584==    by 0x113B5C: post_process_1pass (jdpostct.c:150)
+==1584==    by 0x113D95: jinit_d_post_controller (jdpostct.c:288)
+==1584== Use of uninitialised value of size 8
+==1584==    at 0x115EE1: quantize_fs_dither (jquant1.c:678)
+==1584==    by 0x113B5C: post_process_1pass (jdpostct.c:150)
+==1584==    by 0x113D95: jinit_d_post_controller (jdpostct.c:288)
+==1584== Use of uninitialised value of size 8
+==1584==    at 0x115E2E: quantize_fs_dither (jquant1.c:678)
+==1584==    by 0x113B5C: post_process_1pass (jdpostct.c:150)
+==1584==    by 0x113D95: jinit_d_post_controller (jdpostct.c:288)
+==1584== ERROR SUMMARY: 33823 errors from 4 contexts (suppressed: 0 from 0)
+--- 2-pass ASan ---
+/src/libjpeg-turbo-2.1.0/jquant2.c:383:43: runtime error: index -1 out of bounds for type 'const int[3]'
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /src/libjpeg-turbo-2.1.0/jquant2.c:383:43 in 
+EXIT_2PASS=1

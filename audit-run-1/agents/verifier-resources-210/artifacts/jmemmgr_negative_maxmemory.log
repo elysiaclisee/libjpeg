@@ -1,0 +1,2 @@
+=== CHECK 6: negative -maxmemory sign-extension in jpeg_mem_available ===
+max_memory_to_use=-1000 -> jpeg_mem_available=18446744073709550616 (0xfffffffffffffc18)

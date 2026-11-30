@@ -1,0 +1,5 @@
+=== 2.1.0 rdswitch.c signed long overflow UBSan ===
+/src/libjpeg-turbo-2.1.0/rdswitch.c:67:9: runtime error: signed integer overflow: 999999999999999999 * 10 cannot be represented in type 'long int'
+EXIT_RDSWITCH=1
+=== 2.1.0 12-bit rdcolmap.c -> jquant2.c error_limit OOB ===
+EXIT_RDCOLMAP12=0

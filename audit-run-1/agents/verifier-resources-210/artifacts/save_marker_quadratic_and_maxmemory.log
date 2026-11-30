@@ -1,0 +1,5 @@
+=== CHECK 3: save_marker O(N^2) append & maxmemory bypass ===
+markers=5000 file_bytes=20758 exit=0 time_ms=69.04 peak_children_rss_kb=9472
+markers=10000 file_bytes=40758 exit=-11 time_ms=120.17 peak_children_rss_kb=9728
+markers=20000 file_bytes=80758 exit=-11 time_ms=167.55 peak_children_rss_kb=9856
+markers=40000 file_bytes=160758 exit=0 time_ms=3896.93 peak_children_rss_kb=10624

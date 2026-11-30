@@ -1,0 +1,13 @@
+=== jpegtran -maxscans 2 -drop bypass (2.1.0 plain) ===
+$ jpegtran -maxscans 2 /src/seeds/progressive.jpg
+Scan number 3 exceeds maximum scans (2)
+EXIT_SRC=1
+$ jpegtran -maxscans 2 -drop +0+0 /src/seeds/progressive.jpg /src/seeds_baseline/baseline.jpg
+                EXIT_DROP=0
+$ jpegtran -maxscans 2 -verbose /src/seeds/progressive.jpg
+Define Huffman Table 0x10
+Start Of Scan: 1 components
+    Component 1: dc=0 ac=0
+  Ss=1, Se=63, Ah=1, Al=0
+End Of Image
+EXIT_VERBOSE=0

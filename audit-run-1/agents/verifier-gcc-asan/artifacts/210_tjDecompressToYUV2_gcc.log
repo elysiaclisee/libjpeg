@@ -1,0 +1,54 @@
+=== 2.1.0 tjDecompressToYUV2 unscaled dims heap overflow ===
+=================================================================
+==3076==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x521000002888 at pc 0x768619fb22c3 bp 0x7ffd6cbc3e70 sp 0x7ffd6cbc3618
+WRITE of size 25 at 0x521000002888 thread T0
+    #0 0x768619fb22c2 in __interceptor_memcpy ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:827
+    #1 0x5a7e7b9438f0 in memcpy /usr/include/x86_64-linux-gnu/bits/string_fortified.h:29
+    #2 0x5a7e7b9438f0 in tjDecompressToYUVPlanes /src/libjpeg-turbo-2.1.0/turbojpeg.c:1776
+    #3 0x5a7e7b9466d3 in tjDecompressToYUV2 /src/libjpeg-turbo-2.1.0/turbojpeg.c:1851
+    #4 0x5a7e7b9239d5 in main /tmp/t_yuv2.c:14
+    #5 0x768619743d8f in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #6 0x768619743e3f in __libc_start_main_impl ../csu/libc-start.c:392
+    #7 0x5a7e7b923724 in _start (/work/t_yuv2+0x3c8724)
+
+0x521000002888 is located 1000 bytes to the right of 4000-byte region [0x521000001500,0x5210000024a0)
+allocated by thread T0 here:
+    #0 0x76861a02c887 in __interceptor_malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:145
+    #1 0x5a7e7b92395b in main /tmp/t_yuv2.c:12
+    #2 0x768619743d8f in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:827 in __interceptor_memcpy
+Shadow bytes around the buggy address:
+  0x0a427fff84c0: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a427fff84d0: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a427fff84e0: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a427fff84f0: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a427fff8500: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+=>0x0a427fff8510: fa[fa]fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a427fff8520: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a427fff8530: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a427fff8540: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a427fff8550: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a427fff8560: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+  Shadow gap:              cc
+==3076==ABORTING
+EXIT=1

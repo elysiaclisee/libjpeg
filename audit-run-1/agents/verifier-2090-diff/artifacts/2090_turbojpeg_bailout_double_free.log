@@ -1,0 +1,36 @@
+=== 2.0.90 turbojpeg.c bailout missing term_destination double-free ===
+--- 2.0.90 ---
+=================================================================
+==2278==ERROR: AddressSanitizer: attempting double-free on 0x621000001500 in thread T0:
+    #0 0x6465f8987f82 in free (/work/test_bailout_2090+0x24ef82) (BuildId: 51947ef2732df0b033388004417e80b8131d689d)
+    #1 0x6465f89c37e8 in tjFree /workspace/libjpeg-turbo-2.0.90/turbojpeg.c:434:3
+    #2 0x6465f89c31be in main /tmp/test_bailout.c:23:14
+    #3 0x726e0b0ccd8f in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+    #4 0x726e0b0cce3f in __libc_start_main csu/../csu/libc-start.c:392:3
+    #5 0x6465f89053e4 in _start (/work/test_bailout_2090+0x1cc3e4) (BuildId: 51947ef2732df0b033388004417e80b8131d689d)
+
+0x621000001500 is located 0 bytes inside of 4096-byte region [0x621000001500,0x621000002500)
+freed by thread T0 here:
+    #0 0x6465f8987f82 in free (/work/test_bailout_2090+0x24ef82) (BuildId: 51947ef2732df0b033388004417e80b8131d689d)
+    #1 0x6465f8a270f1 in empty_mem_output_buffer /workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:106:3
+    #2 0x6465f8a83641 in emit_byte /workspace/libjpeg-turbo-2.0.90/jcmarker.c:120:10
+    #3 0x6465f8a834e8 in write_marker_byte /workspace/libjpeg-turbo-2.0.90/jcmarker.c:457:3
+    #4 0x6465f8a61e66 in jpeg_write_marker /workspace/libjpeg-turbo-2.0.90/jcapimin.c:221:5
+    #5 0x6465f8a23d71 in jcopy_markers_execute /workspace/libjpeg-turbo-2.0.90/transupp.c:2364:5
+    #6 0x6465f89ef48a in tjTransform /workspace/libjpeg-turbo-2.0.90/turbojpeg.c:1937:7
+    #7 0x6465f89c315d in main /tmp/test_bailout.c:21:14
+    #8 0x726e0b0ccd8f in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+
+previously allocated by thread T0 here:
+    #0 0x6465f898822e in __interceptor_malloc (/work/test_bailout_2090+0x24f22e) (BuildId: 51947ef2732df0b033388004417e80b8131d689d)
+    #1 0x6465f8a257e8 in jpeg_mem_dest_tj /workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:190:55
+    #2 0x6465f89ef34c in tjTransform /workspace/libjpeg-turbo-2.0.90/turbojpeg.c:1930:7
+    #3 0x6465f89c315d in main /tmp/test_bailout.c:21:14
+    #4 0x726e0b0ccd8f in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+
+SUMMARY: AddressSanitizer: double-free (/work/test_bailout_2090+0x24ef82) (BuildId: 51947ef2732df0b033388004417e80b8131d689d) in free
+==2278==ABORTING
+EXIT_2090=1
+--- 2.1.0 ---
+tjTransform rc=-1 dst=0x625000000100 dstSize=5024
+EXIT_210=0

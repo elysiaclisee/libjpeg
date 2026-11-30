@@ -1,0 +1,2 @@
+=== CHECK 5: 2.1.0 djpeg -crop u32 wraparound OOB ===
+EXIT=0

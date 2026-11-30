@@ -1,0 +1,7 @@
+=== 2.1.0 jdcoefct.c vertical last_iMCU_row - 1 underflow ===
+--- djpeg 2.1.0 default (block smoothing ON) ---
+/work/run.sh: line 240: /work/b210-asan/djpeg-static: No such file or directory
+EXIT_DEFAULT=127
+--- djpeg 2.1.0 -nosmooth ---
+/work/run.sh: line 243: /work/b210-asan/djpeg-static: No such file or directory
+EXIT_NOSMOOTH=127

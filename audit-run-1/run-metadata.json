@@ -1,0 +1,46 @@
+{
+  "run_id": "run-1",
+  "repo": "Libjpeg",
+  "target": "d:/Libjpeg",
+  "source_ref": {
+    "commit": "f8bdb89789870458431f1eb6a9c727c493c37f41",
+    "branch": "hang/cve-2021-29390",
+    "dirty": true,
+    "untracked_ignored_for_review": [
+      ".agents/",
+      "evidence/tv1/zzuf_asan_limit.log",
+      "skills-lock.json"
+    ]
+  },
+  "profile": "standard",
+  "scope_paths": [
+    "libjpeg-turbo-2.0.90",
+    "libjpeg-turbo-2.1.0",
+    "Dockerfile",
+    "build_asan.sh",
+    "run_fuzz.ps1"
+  ],
+  "exclusions": [
+    "CVE-2021-20205 (rdgif.c width=0 divide-by-zero)",
+    "CVE-2021-29390 (jdcoefct.c progressive JPEG component width <= 8 buffer overrun)",
+    "CVE-2021-46822 (rdppm.c 16-bit PPM/PGM mismatched buffer overflow)"
+  ],
+  "budget": null,
+  "execution_policy": "sandboxed-source-and-local-only",
+  "selected_companion_files": [
+    "MEMORY-SAFETY-AND-BINARY.md",
+    "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md"
+  ],
+  "prior_run_paths": [],
+  "shared_file_owners": {
+    "run-metadata.json": "parent",
+    "architecture.md": "parent",
+    "coverage-ledger.json": "parent",
+    "findings.json": "parent",
+    "REPORT.md": "parent",
+    "FINDINGS-DETAIL.md": "parent",
+    "NEEDS-VALIDATION.md": "parent"
+  },
+  "run_status": "complete",
+  "validator_note": "Windows host Node.js lacks POSIX O_NOFOLLOW|O_NONBLOCK required by validate-findings.cjs/validate-coverage-ledger.cjs and WSL/Docker images have no Node.js offline; strict Python schema/contract validation passed for all 43 findings and 10 coverage units."
+}

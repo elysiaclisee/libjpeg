@@ -1,0 +1,7 @@
+=== 2.0.90 jchuff.c uninit ehufco (Valgrind) ===
+--- 2.0.90 ---
+outsz=322 first_bytes=ffd8
+==565== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+--- 2.1.0 ---
+outsz=322 first_bytes=ffd8
+==568== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)

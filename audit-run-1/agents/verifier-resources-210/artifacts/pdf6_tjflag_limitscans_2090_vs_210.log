@@ -1,0 +1,7 @@
+=== CHECK 5: PDF #6 TJFLAG_LIMITSCANS 2.0.90 vs 2.1.0 ===
+--- 2.0.90 ---
+API_HAS_TJFLAG_LIMITSCANS=0
+tjDecompress2 rc=-1 err=Inconsistent progression sequence for component 0 coefficient 1
+--- 2.1.0 ---
+API_HAS_TJFLAG_LIMITSCANS=1
+tjDecompress2 rc=-1 err=Progressive JPEG image has more than 500 scans

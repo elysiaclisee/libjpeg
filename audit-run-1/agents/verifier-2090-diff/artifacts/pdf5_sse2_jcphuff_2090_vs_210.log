@@ -1,0 +1,5 @@
+=== PDF #5: SSE2 jcphuff-sse2.asm OOB write/read (2.0.90 vs 2.1.0) ===
+--- 2.0.90 (WITH_SIMD=1 + ASan) ---
+EXIT_2090=139
+--- 2.1.0 (WITH_SIMD=1 + ASan) ---
+EXIT_210=0

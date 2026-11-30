@@ -1,0 +1,5 @@
+=== PDF #13: jdphuff.c uninit prev_coef_bits (2.0.90 vs 2.1.0) ===
+--- 2.0.90 (Valgrind) ---
+==2255== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+--- 2.1.0 (Valgrind) ---
+==2258== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)

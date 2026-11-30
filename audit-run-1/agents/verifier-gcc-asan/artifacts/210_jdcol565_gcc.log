@@ -1,0 +1,55 @@
+=== 2.1.0 jdcol565.c num_cols underflow OOB write ===
+=================================================================
+==3092==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x502000000020 at pc 0x63a1fabb739b bp 0x7fffc3fda720 sp 0x7fffc3fda710
+WRITE of size 4 at 0x502000000020 thread T0
+    #0 0x63a1fabb739a in ycc_rgb565D_convert_le /src/libjpeg-turbo-2.1.0/jdcol565.c:164
+    #1 0x63a1fabb739a in ycc_rgb565D_convert /src/libjpeg-turbo-2.1.0/jdcolor.c:673
+    #2 0x63a1fab75a5c in sep_upsample /src/libjpeg-turbo-2.1.0/jdsample.c:98
+    #3 0x63a1fabd6be6 in process_data_simple_main /src/libjpeg-turbo-2.1.0/jdmainct.c:313
+    #4 0x63a1fab309d9 in jpeg_read_scanlines /src/libjpeg-turbo-2.1.0/jdapistd.c:287
+    #5 0x63a1fab2aad6 in main /tmp/t_rgb565.c:18
+    #6 0x77d892704d8f in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+    #7 0x77d892704e3f in __libc_start_main_impl ../csu/libc-start.c:392
+    #8 0x63a1fab2a6b4 in _start (/work/t_rgb565+0x15a6b4)
+
+0x502000000020 is located 0 bytes to the right of 16-byte region [0x502000000010,0x502000000020)
+allocated by thread T0 here:
+    #0 0x77d892fed887 in __interceptor_malloc ../../../../src/libsanitizer/asan/asan_malloc_linux.cpp:145
+    #1 0x63a1fab2a95c in main /tmp/t_rgb565.c:15
+    #2 0x77d892704d8f in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:58
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow /src/libjpeg-turbo-2.1.0/jdcol565.c:164 in ycc_rgb565D_convert_le
+Shadow bytes around the buggy address:
+  0x0a047fff7fb0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0a047fff7fc0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0a047fff7fd0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0a047fff7fe0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0a047fff7ff0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+=>0x0a047fff8000: fa fa 00 00[fa]fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8010: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8020: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8030: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8040: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0a047fff8050: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+  Shadow gap:              cc
+==3092==ABORTING
+EXIT=1

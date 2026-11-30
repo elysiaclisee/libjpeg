@@ -1,0 +1,2780 @@
+[
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "jchuff-sse2-dc-nbits-table-oob-read",
+    "title": "Out-of-bounds .rodata read in x86_64 jsimd_huff_encode_one_block_sse2 DC nbits lookup (2.0.90 & 2.1.0)",
+    "description": "jsimd_huff_encode_one_block_sse2 indexes jpeg_nbits_table (spanning [-32768, 32767]) using 32-bit DC difference block[0] - last_dc_val (decremented by 1 when negative), which spans [-65536, 65535]. Values outside [-32768, 32767] read out-of-bounds in .rodata and can subsequently read past jpeg_mask_bits[16].",
+    "claimed_root_cause": "Unchecked signed offset lookup [NBITS(codeq)] at libjpeg-turbo-2.1.0/simd/x86_64/jchuff-sse2.asm:382 on DC diffs up to [-65536, 65535].",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jctrans.c",
+        "line": 43,
+        "scope": "jpeg_write_coefficients",
+        "description": "Transcoding coefficients with DC values +32767 and -32768."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/simd/x86_64/jchuff-sse2.asm",
+        "line": 382,
+        "scope": "jsimd_huff_encode_one_block_sse2",
+        "description": "Reads jpeg_nbits_table[-65536] outside [-32768, 32767] bounds."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/simd/x86_64/jchuff-sse2.asm",
+        "line": 53,
+        "description": "jpeg_nbits_table covers only [-32768, 32767]."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/simd/x86_64/jchuff-sse2.asm",
+        "line": 382,
+        "description": "movzx nbitsq, byte [NBITS(codeq)] performs unchecked lookup."
+      }
+    ],
+    "blockers": [
+      "ASan does not instrument NASM assembly memory loads, so t_sse2_dc read adjacent mapped .rodata without faulting (agents/verifier-turbojpeg-210/artifacts/210_jchuff_sse2_dc_nbits_oob.log); requires GDB single-stepping to confirm register address outside jpeg_nbits_table."
+    ],
+    "validation_plan": {
+      "local": "Inspect rbp/codeq and effective address of [NBITS(codeq)] in GDB at jsimd_huff_encode_one_block_sse2 on block 2 (DC -32768 after +32767) to confirm load outside [jpeg_nbits_table-32768, jpeg_nbits_table+32767]."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "jdapistd-crop-merged-upsample-type-confusion-oob",
+    "title": "Type confusion and intra-slab heap corruption in jpeg_crop_scanline() when reinitializing merged upsampler (2.0.90 & 2.1.0)",
+    "description": "When do_fancy_upsampling is FALSE on a 4:2:0 or 4:2:2 YCbCr image, cinfo->upsample points to an ~88-byte my_merged_upsampler struct. If jpeg_crop_scanline() narrows a subsampled component's downsampled_width to 1, jdapistd.c:244-248 calls jinit_upsampler() with jinit_upsampler_no_alloc=TRUE without checking !master->using_merged_upsample. jinit_upsampler() casts cinfo->upsample to the 256-byte my_upsampler struct and overwrites 36+ bytes of adjacent JPOOL_IMAGE heap memory past offset 88.",
+    "root_cause": "jdapistd.c:244-248 omits checking !((my_master_ptr)cinfo->master)->using_merged_upsample before invoking jinit_upsampler() in-place on cinfo->upsample.",
+    "intended_behavior": "jinit_upsampler() must never be invoked on a my_merged_upsampler object.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jdapistd.c",
+        "line": 155,
+        "scope": "jpeg_crop_scanline",
+        "description": "Called with narrow crop width (1) on a 4:2:0 JPEG with do_fancy_upsampling=FALSE."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/jdapistd.c",
+        "line": 244,
+        "scope": "jpeg_crop_scanline",
+        "description": "reinit_upsampler triggers jinit_upsampler(cinfo) with jinit_upsampler_no_alloc=TRUE despite using_merged_upsample==TRUE."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jdsample.c",
+        "line": 454,
+        "scope": "jinit_upsampler",
+        "description": "Casts 88-byte my_merged_upsampler to 256-byte my_upsampler and overwrites adjacent JPOOL_IMAGE objects (e.g., Cr_r_tab)."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jdapistd.c",
+        "line": 244,
+        "description": "Calls jinit_upsampler(cinfo) without checking !master->using_merged_upsample."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jdsample.c",
+        "line": 430,
+        "description": "Casts cinfo->upsample to my_upsample_ptr (256 bytes) and writes methods[]/rowgroup_height[]."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "4:2:0 or 4:2:2 YCbCr JPEG decompressed with do_fancy_upsampling=FALSE and cropped to width <= 2."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted image or narrow crop geometry triggers type confusion in libjpeg fast-path cropping.",
+      "payloads": [
+        "libjpeg-turbo-2.1.0/testimages/testorig.jpg with do_fancy_upsampling=FALSE and jpeg_crop_scanline(&cinfo, 0, 1)."
+      ],
+      "instructions": [
+        "Compile libjpeg-turbo-2.1.0 inside locked-down Docker sandbox.",
+        "Run diagnostic harness snapshotting bytes [88..255] after cinfo.upsample before and after jpeg_crop_scanline(&cinfo, 0, 1) (see agents/verifier-gcc-asan/artifacts/210_typeconf_gcc.log)."
+      ],
+      "observed_result": "sizeof(my_upsampler)=256; 36 bytes corrupted past offset 88 (outside my_merged_upsampler) inside the JPOOL_IMAGE slab."
+    },
+    "remediation": {
+      "strategy": "Guard jinit_upsampler reinitialization in jdapistd.c:244 with !((my_master_ptr)cinfo->master)->using_merged_upsample.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/jdapistd.c",
+          "fixed_code": "if (reinit_upsampler && !((my_master_ptr)cinfo->master)->using_merged_upsample) {"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "Requires narrow crop (width 1-2) on a subsampled JPEG with do_fancy_upsampling=FALSE."
+      },
+      "impact": {
+        "score": "high",
+        "reason": "Type confusion and out-of-bounds write corrupting adjacent heap objects in JPOOL_IMAGE."
+      },
+      "overall_severity": "high"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Directly verified 36 bytes overwritten past my_merged_upsampler boundary (agents/verifier-gcc-asan/artifacts/210_typeconf_gcc.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "jdapistd-crop-scanline-u32-wraparound-oob",
+    "title": "32-bit unsigned JDIMENSION wraparound in jpeg_crop_scanline() and djpeg -crop causes heap buffer overflow (2.0.90 & 2.1.0)",
+    "description": "Both djpeg.c:762 and jdapistd.c:170 validate horizontal crop bounds via unchecked 32-bit unsigned addition (*xoffset + *width > cinfo->output_width). Wrapping pairs (e.g., width=4294967056, xoffset=256 -> sum=16 <= 227) bypass validation, set cinfo->output_width to an enormous wrapped value, and trigger a heap buffer overflow in h2v2_fancy_upsample().",
+    "root_cause": "Unchecked 32-bit unsigned JDIMENSION addition in djpeg.c:762 and jdapistd.c:170.",
+    "intended_behavior": "Crop validation must reject *xoffset >= cinfo->output_width or *width > cinfo->output_width - *xoffset without unsigned wraparound.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/djpeg.c",
+        "line": 425,
+        "scope": "parse_switches",
+        "description": "Parses -crop 4294967056x16+256+0 into 32-bit unsigned crop_width and crop_x."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/djpeg.c",
+        "line": 762,
+        "scope": "main",
+        "description": "crop_x + crop_width wraps mod 2^32 to 16 <= 227, passing the bounds check."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/jdapistd.c",
+        "line": 170,
+        "scope": "jpeg_crop_scanline",
+        "description": "*xoffset + *width wraps mod 2^32 to 16 <= output_width, bypassing JERR_WIDTH_OVERFLOW and mutating cinfo->output_width."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jdsample.c",
+        "line": 395,
+        "scope": "h2v2_fancy_upsample",
+        "description": "Writes past the end of the 511-byte upsampler row buffer allocated for the original image width."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/djpeg.c",
+        "line": 762,
+        "description": "Unchecked addition crop_x + crop_width > cinfo.output_width."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jdapistd.c",
+        "line": 170,
+        "description": "Unchecked addition *xoffset + *width > cinfo->output_width."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Caller passes attacker-influenced crop coordinates to jpeg_crop_scanline() or djpeg -crop."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Lower-trust caller supplies wrapping crop geometry (e.g., thumbnail/tile crop parameters) to djpeg -crop or jpeg_crop_scanline().",
+      "payloads": [
+        "djpeg-static -crop 4294967056x16+256+0 -outfile /dev/null testimages/testorig.jpg"
+      ],
+      "instructions": [
+        "Compile libjpeg-turbo-2.1.0 with GCC -fsanitize=address,undefined -DWITH_SIMD=0 inside locked-down Docker sandbox.",
+        "Run djpeg-static -crop 4294967056x16+256+0 -outfile /dev/null /src/libjpeg-turbo-2.1.0/testimages/testorig.jpg (see agents/verifier-gcc-asan/artifacts/210_crop_u32_wrap_gcc.log)."
+      ],
+      "observed_result": "AddressSanitizer: heap-buffer-overflow WRITE of size 1 at 0x5150000009ff (0 bytes right of 511-byte region) in h2v2_fancy_upsample (jdsample.c:395); exit code 1."
+    },
+    "remediation": {
+      "strategy": "Use overflow-safe subtraction checks in both jdapistd.c:170 and djpeg.c:762-763.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/jdapistd.c",
+          "fixed_code": "if (*width == 0 || *xoffset >= cinfo->output_width || *width > cinfo->output_width - *xoffset)\n  ERREXIT(cinfo, JERR_WIDTH_OVERFLOW);"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "Requires attacker influence over crop coordinates passed to jpeg_crop_scanline() or djpeg -crop."
+      },
+      "impact": {
+        "score": "high",
+        "reason": "Heap buffer overflow write in the upsampler."
+      },
+      "overall_severity": "high"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Reproduced under GCC ASan in isolated sandbox (agents/verifier-gcc-asan/artifacts/210_crop_u32_wrap_gcc.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "jdapistd-skip-scanlines-u32-wraparound-barray-oob",
+    "title": "32-bit unsigned JDIMENSION wraparound in jpeg_skip_scanlines() bypasses end-of-image clamp causing CPU hang / barray OOB risk (2.0.90 & 2.1.0)",
+    "description": "jpeg_skip_scanlines() checks cinfo->output_scanline + num_lines >= cinfo->output_height using unchecked 32-bit unsigned JDIMENSION arithmetic (jdapistd.c:421). Passing num_lines near UINT_MAX after reading 1 scanline wraps the sum below output_height, bypassing the clamp and looping excessively (timeout hang confirmed locally; multi-scan barray OOB when combined with jmemmgr.c:909 wraparound).",
+    "root_cause": "Unchecked 32-bit unsigned addition at libjpeg-turbo-2.1.0/jdapistd.c:421 (and unchecked end_row = start_row + num_rows at jmemmgr.c:909).",
+    "intended_behavior": "jpeg_skip_scanlines() must clamp using num_lines >= cinfo->output_height - cinfo->output_scanline without unsigned wraparound.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jdapistd.c",
+        "line": 402,
+        "scope": "jpeg_skip_scanlines",
+        "description": "Called with num_lines = UINT_MAX after reading 1 scanline (output_scanline = 1)."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jdapistd.c",
+        "line": 421,
+        "scope": "jpeg_skip_scanlines",
+        "description": "output_scanline + num_lines wraps to 0 < output_height, bypassing the clamp and entering huge skip loops (exit 124 timeout)."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jdapistd.c",
+        "line": 421,
+        "description": "Unchecked cinfo->output_scanline + num_lines >= cinfo->output_height."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jmemmgr.c",
+        "line": 909,
+        "description": "Unchecked JDIMENSION end_row = start_row + num_rows."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Caller passes an attacker-influenced large num_lines value to jpeg_skip_scanlines() after output_scanline > 0."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Caller passing untrusted vertical skip offsets to jpeg_skip_scanlines() triggers hang/DoS.",
+      "payloads": [
+        "32x32 progressive JPEG at 1/8 scale: 1 scanline read followed by jpeg_skip_scanlines(&cinfo, UINT_MAX)."
+      ],
+      "instructions": [
+        "Build libjpeg-turbo-2.1.0 with GCC ASan inside locked-down Docker sandbox.",
+        "Run timeout 5 /work/t_skip (see agents/verifier-gcc-asan/artifacts/210_skip_u32_wrap_gcc.log)."
+      ],
+      "observed_result": "Process bypassed end-of-image clamp and hung continuously until killed by 5-second timeout (EXIT=124)."
+    },
+    "remediation": {
+      "strategy": "Check num_lines >= cinfo->output_height - cinfo->output_scanline in jdapistd.c:421 and end_row < start_row in jmemmgr.c:909.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/jdapistd.c",
+          "fixed_code": "if (num_lines >= cinfo->output_height - cinfo->output_scanline) {"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "low",
+        "reason": "Requires caller-controlled num_lines near UINT_MAX after reading >= 1 scanline."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Confirmed CPU hang/DoS bypassing clamp (and potential barray OOB read via jmemmgr.c:909)."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Wraparound hang directly observed in sandbox (agents/verifier-gcc-asan/artifacts/210_skip_u32_wrap_gcc.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "jdcol565-num-cols-underflow-oob-write",
+    "title": "Unsigned JDIMENSION num_cols underflow and heap buffer overflow in jdcol565.c multi-row RGB565 conversion (2.0.90 & 2.1.0)",
+    "description": "All six RGB565 color conversion functions in jdcol565.c initialize num_cols outside the while (--num_rows >= 0) loop and decrement num_cols-- when PACK_NEED_ALIGNMENT(outptr) is true. When jpeg_read_scanlines() processes >= 2 rows directly via sep_upsample into a packed 2-byte-stride RGB565 buffer (e.g., 1x4 image, max_v_samp_factor=4), num_cols underflows from 0 to 0xFFFFFFFF and triggers a massive sequential heap buffer overflow.",
+    "root_cause": "JDIMENSION num_cols = cinfo->output_width is initialized once outside while (--num_rows >= 0) in all six *_rgb565*_convert_internal functions (jdcol565.c:29,108,192,248,305,346), causing PACK_NEED_ALIGNMENT(outptr) decrements (lines 58,139,211,268,318,361) to accumulate across rows and underflow unsigned 32-bit JDIMENSION to 0xFFFFFFFF.",
+    "intended_behavior": "Each scanline row must independently convert exactly cinfo->output_width pixels without carrying alignment decrements across rows.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jdapistd.c",
+        "line": 266,
+        "scope": "jpeg_read_scanlines",
+        "description": "Caller reads max_lines >= 2 scanlines with out_color_space = JCS_RGB565 and quantize_colors = FALSE."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/jdcolor.c",
+        "line": 827,
+        "scope": "jinit_color_deconverter",
+        "description": "Selects C RGB565 converter (jsimd_can_ycc_rgb565() returns 0 on x86_64)."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/jdsample.c",
+        "line": 98,
+        "scope": "sep_upsample",
+        "description": "Passes num_rows up to max_v_samp_factor (4) directly into color_convert using caller scanline pointers."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jdcol565.c",
+        "line": 164,
+        "scope": "ycc_rgb565D_convert_le",
+        "description": "After num_cols underflows to 0xFFFFFFFF across unaligned 2-mod-4 rows, WRITE_TWO_ALIGNED_PIXELS writes past the end of the caller heap buffer."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jdcol565.c",
+        "line": 29,
+        "description": "num_cols declared outside while (--num_rows >= 0) (also lines 108, 192, 248, 305, 346)."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jdcol565.c",
+        "line": 139,
+        "description": "num_cols-- executed on every row where PACK_NEED_ALIGNMENT(outptr) is non-zero."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Caller decompresses a JPEG with out_color_space = JCS_RGB565, quantize_colors = FALSE, max_lines >= 2, and non-4-byte-aligned row pointers (e.g., packed 2-byte stride on odd width)."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted producer supplies a valid 1x4 JPEG with 1x4 sampling factor to an application decompressing to JCS_RGB565.",
+      "payloads": [
+        "Valid 1x4 grayscale JPEG created via cjpeg -sample 1x4 (g1x4.jpg) decompressed via jpeg_read_scanlines(cinfo, rows, 4) into a packed 2-byte-stride RGB565 heap buffer."
+      ],
+      "instructions": [
+        "Compile libjpeg-turbo-2.1.0 with GCC -fsanitize=address,undefined -DWITH_SIMD=0 inside locked-down Docker sandbox (--network none --read-only).",
+        "Run C harness calling jpeg_read_scanlines(&cinfo, rows, 4) with JCS_RGB565 on g1x4.jpg (see agents/verifier-gcc-asan/artifacts/210_jdcol565_gcc.log)."
+      ],
+      "observed_result": "AddressSanitizer: heap-buffer-overflow WRITE of size 4 at 0x502000000020 in ycc_rgb565D_convert_le (libjpeg-turbo-2.1.0/jdcol565.c:164) via sep_upsample (jdsample.c:98); exit code 1."
+    },
+    "remediation": {
+      "strategy": "Move JDIMENSION num_cols = cinfo->output_width inside the while (--num_rows >= 0) loop in all six *_rgb565*_convert_internal functions in jdcol565.c.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/jdcol565.c",
+          "fixed_code": "while (--num_rows >= 0) {\n  JDIMENSION num_cols = cinfo->output_width;\n  ..."
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "Requires an application using JCS_RGB565 with multi-row jpeg_read_scanlines() and packed stride, triggered by a normal valid 1x4 JPEG."
+      },
+      "impact": {
+        "score": "high",
+        "reason": "Massive sequential heap buffer overflow write in the host process address space."
+      },
+      "overall_severity": "high"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Directly reproduced under GCC ASan in isolated sandbox (agents/verifier-gcc-asan/artifacts/210_jdcol565_gcc.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "jdmerge-crop-stale-out-row-width-oob",
+    "title": "Heap buffer overflow in merged_2v_upsample() after jpeg_crop_scanline() due to stale out_row_width (2.0.90 & 2.1.0)",
+    "description": "jinit_merged_upsampler() caches the uncropped scanline width in upsample->out_row_width. When jpeg_crop_scanline() reduces cinfo->output_width, it fails to update upsample->out_row_width. Reading scanlines one at a time into a cropped-width output buffer overflows the heap on the second scanline when merged_2v_upsample() copies the uncropped out_row_width bytes from spare_row.",
+    "root_cause": "jdapistd.c:210 modifies cinfo->output_width without updating my_merged_upsampler->out_row_width (initialized at jdmerge.c:549), and merged_2v_upsample() (jdmerge.c:235-238) copies upsample->out_row_width bytes into output_buf.",
+    "intended_behavior": "merged_2v_upsample() must copy only cinfo->output_width * cinfo->out_color_components bytes matching the cropped scanline width.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jdapistd.c",
+        "line": 155,
+        "scope": "jpeg_crop_scanline",
+        "description": "Caller crops a 4:2:0 JPEG with do_fancy_upsampling=FALSE to width 16 and allocates a 48-byte row buffer per API documentation."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/jdmerge.c",
+        "line": 549,
+        "scope": "jinit_merged_upsampler",
+        "description": "Cached uncropped out_row_width (681 bytes for testorig.jpg) prior to crop."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jdmerge.c",
+        "line": 238,
+        "scope": "merged_2v_upsample",
+        "description": "On the second jpeg_read_scanlines(..., 1) call, jcopy_sample_rows writes 681 bytes into the 48-byte heap buffer."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jdmerge.c",
+        "line": 549,
+        "description": "upsample->out_row_width cached before jpeg_crop_scanline()."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jdmerge.c",
+        "line": 238,
+        "description": "jcopy_sample_rows uses stale upsample->out_row_width instead of current cropped output_width."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Application decompresses a 4:2:0 YCbCr JPEG with do_fancy_upsampling=FALSE, calls jpeg_crop_scanline(), allocates a cropped row buffer, and calls jpeg_read_scanlines(..., 1)."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted producer supplies a standard 4:2:0 JPEG (testorig.jpg) to an application performing cropped fast decompression.",
+      "payloads": [
+        "libjpeg-turbo-2.1.0/testimages/testorig.jpg decompressed with do_fancy_upsampling=FALSE, jpeg_crop_scanline(&cinfo, 0, 16), and two calls to jpeg_read_scanlines(&cinfo, rp, 1)."
+      ],
+      "instructions": [
+        "Compile libjpeg-turbo-2.1.0 with Clang ASan inside locked-down Docker sandbox.",
+        "Run C unit test decompressing testorig.jpg into a 48-byte cropped row buffer (see agents/verifier-core-210/artifacts/210_jdmerge_crop_stale_width_oob.log)."
+      ],
+      "observed_result": "AddressSanitizer: heap-buffer-overflow WRITE of size 681 at 0x604000000040 (0 bytes right of 48-byte region) in jcopy_sample_rows (jutils.c:113) via merged_2v_upsample (jdmerge.c:238); exit code 1."
+    },
+    "remediation": {
+      "strategy": "Compute the copy width dynamically from cinfo->output_width * cinfo->out_color_components in merged_2v_upsample() (or update upsample->out_row_width inside jpeg_crop_scanline()).",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/jdmerge.c",
+          "fixed_code": "JDIMENSION size = cinfo->output_width * cinfo->out_color_components;"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "high",
+        "reason": "Triggered by any standard 4:2:0 JPEG when using documented jpeg_crop_scanline() API with fast/merged upsampling."
+      },
+      "impact": {
+        "score": "high",
+        "reason": "Large deterministic heap buffer overflow write of decoded image pixels."
+      },
+      "overall_severity": "high"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Reproduced under Clang ASan in isolated sandbox (agents/verifier-core-210/artifacts/210_jdmerge_crop_stale_width_oob.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "jdpostct-rgb565-quantize-uninitialized-read",
+    "title": "Uninitialized heap read (1-pass) and negative array index OOB read (2-pass) when JCS_RGB565 is combined with quantize_colors (2.0.90 & 2.1.0)",
+    "description": "libjpeg-turbo allows JCS_RGB565 (which writes 2 bytes/pixel) to be combined with quantize_colors=TRUE while out_color_components=3. jinit_d_post_controller allocates an unzeroed 3-bytes/pixel post->buffer, causing 1-pass quantization to read uninitialized heap memory (33,823 Valgrind errors on testorig.jpg), and 2-pass quantization to index c_scales[-1] (rgb_red[JCS_RGB565] == -1) at jquant2.c:383.",
+    "root_cause": "jdcolor.c:828 allows JCS_RGB565 with quantize_colors=TRUE despite packed 2-byte/pixel output and rgb_red[JCS_RGB565] == -1.",
+    "intended_behavior": "jinit_color_deconverter / master_selection must reject quantize_colors=TRUE when out_color_space == JCS_RGB565.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jdcolor.c",
+        "line": 827,
+        "scope": "jinit_color_deconverter",
+        "description": "Accepts JCS_RGB565 with quantize_colors=TRUE and out_color_components=3."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/jdpostct.c",
+        "line": 288,
+        "scope": "jinit_d_post_controller",
+        "description": "Allocates 3 * output_width unzeroed bytes per row while RGB565 writes only 2 * output_width bytes."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jquant1.c",
+        "line": 678,
+        "scope": "quantize_fs_dither",
+        "description": "Reads trailing uninitialized heap bytes in 1-pass mode; in 2-pass mode, jquant2.c:383 reads c_scales[-1] out of bounds."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jdcolor.c",
+        "line": 828,
+        "description": "No quantize_colors rejection for JCS_RGB565."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jquant2.c",
+        "line": 383,
+        "description": "Indexes c_scales[rgb_red[JCS_RGB565]] (-1) out of bounds."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Application enables both out_color_space = JCS_RGB565 and quantize_colors = TRUE."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Application exposing output format and color-quantization flags processes any valid JPEG (testorig.jpg).",
+      "payloads": [
+        "testimages/testorig.jpg decompressed with out_color_space=JCS_RGB565, quantize_colors=TRUE (1-pass and 2-pass)."
+      ],
+      "instructions": [
+        "Run 1-pass test under Valgrind --track-origins=yes and 2-pass test under Clang ASan+UBSan in locked-down Docker sandbox (see agents/verifier-core-210/artifacts/210_jdpostct_rgb565_quantize.log)."
+      ],
+      "observed_result": "1-pass Valgrind: 33823 errors from 4 contexts (Use of uninitialised value at jquant1.c:678 via jdpostct.c:150). 2-pass UBSan: jquant2.c:383:43 runtime error: index -1 out of bounds for type 'const int[3]' (exit 1)."
+    },
+    "remediation": {
+      "strategy": "Reject cinfo->quantize_colors when cinfo->out_color_space == JCS_RGB565 in jdcolor.c / jdmaster.c.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/jdcolor.c",
+          "fixed_code": "case JCS_RGB565:\n  if (cinfo->quantize_colors) ERREXIT(cinfo, JERR_CONVERSION_NOTIMPL);"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "low",
+        "reason": "Requires caller enabling both JCS_RGB565 and quantize_colors."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Uninitialized heap data disclosure in 1-pass mode and OOB array read in 2-pass mode."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Reproduced under both Valgrind and UBSan (agents/verifier-core-210/artifacts/210_jdpostct_rgb565_quantize.log)."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "jni:int-overflow:buffer-bounds-checks",
+    "title": "Signed 32-bit integer overflows and narrowing casts bypassing JNI buffer bounds checks (2.0.90 & 2.1.0)",
+    "description": "Multiple JNI functions compute arraySize, GetArrayLength*ElementSize, stride*sizeof(jint), offsets[i]+planeSize, and (jsize)tjBufSize in 32-bit signed int, allowing overflow to negative/small values that bypass array length validation.",
+    "claimed_root_cause": "Unchecked 32-bit signed jint/jsize arithmetic across turbojpeg-jni.c:236, 240, 294, 435, 700, 749, 843, 934.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJDecompressor.java",
+        "line": 377,
+        "scope": "TJDecompressor.decompress",
+        "description": "Passes caller-controlled x, y, pitch/stride into JNI."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 700,
+        "scope": "TJDecompressor_decompress",
+        "description": "32-bit signed arraySize wraps negative and bypasses GetArrayLength check before tjDecompress2()."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 700,
+        "description": "32-bit jsize arraySize calculation without 64-bit promotion."
+      }
+    ],
+    "blockers": [
+      "Linux Docker sandbox has no JDK installed offline, and Windows host lacks CMake and ASan-capable C toolchain to build the JNI shared library."
+    ],
+    "validation_plan": {
+      "local": "Build JNI library with UBSan/ASan and pass large pitch/x/y/offset values in JUnit boundary tests."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "jni:oob-read:TJCompressor_encodeYUV-negative-srcX-srcY",
+    "title": "Heap buffer underflow read in TJCompressor.encodeYUV via srcX=srcY=-1 sentinel from 5-arg setSourceImage (2.0.90 & 2.1.0)",
+    "description": "5-arg TJCompressor.setSourceImage() sets srcX = srcY = -1, which encodeYUV() forwards unchecked to native TJCompressor_encodeYUV; native code omits x < 0 || y < 0 checks and reads before srcBuf.",
+    "claimed_root_cause": "Missing x < 0 || y < 0 validation in TJCompressor.java:449 and turbojpeg-jni.c:419.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJCompressor.java",
+        "line": 173,
+        "scope": "TJCompressor.setSourceImage",
+        "description": "Assigns srcX = srcY = -1."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 473,
+        "scope": "TJCompressor_encodeYUV",
+        "description": "Passes negative offset &srcBuf[y*actualPitch + x*ps] into tjEncodeYUVPlanes()."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJCompressor.java",
+        "line": 173,
+        "description": "srcX = srcY = -1."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 419,
+        "description": "No x < 0 || y < 0 check."
+      }
+    ],
+    "blockers": [
+      "Linux Docker sandbox has no JDK installed offline, and Windows host lacks CMake and ASan-capable C toolchain to build the JNI shared library."
+    ],
+    "validation_plan": {
+      "local": "Construct TJCompressor via 5-arg setSourceImage() and invoke encodeYUV(4, 0) against an ASan JNI build."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "jni:oob-read:negative-jpegSize-unsigned-wrap",
+    "title": "Negative jpegSize cast to unsigned long in JNI decompress/transform functions (2.0.90 & 2.1.0)",
+    "description": "JNI decompress/transform functions check GetArrayLength(src) < jpegSize without rejecting jpegSize < 1 and cast jint to unsigned long; protected int jpegBufSize on TJDecompressor allows subclasses to pass negative sizes.",
+    "claimed_root_cause": "Missing jpegSize < 1 check at turbojpeg-jni.c:653, 697, 791, 875, 1115 combined with protected jpegBufSize at TJDecompressor.java:924.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJDecompressor.java",
+        "line": 924,
+        "scope": "TJDecompressor.jpegBufSize",
+        "description": "Protected jpegBufSize set to -1 by subclass."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 707,
+        "scope": "TJDecompressor_decompress",
+        "description": "Casts -1 to huge unsigned long passed to tjDecompress2()."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 697,
+        "description": "No jpegSize < 1 check before cast to unsigned long."
+      }
+    ],
+    "blockers": [
+      "Linux Docker sandbox has no JDK installed offline, and Windows host lacks CMake and ASan-capable C toolchain to build the JNI shared library."
+    ],
+    "validation_plan": {
+      "local": "Run JUnit test with a TJDecompressor subclass setting jpegBufSize = -1 under an ASan JNI build."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "jni:oob-write:TJDecompressor_decompress-zero-desired-dims",
+    "title": "Heap buffer overflow in JNI TJDecompressor_decompress when desiredWidth or desiredHeight is 0 (2.0.90 & 2.1.0)",
+    "description": "TJDecompressor_decompress computes arraySize directly from raw desiredWidth/desiredHeight without substituting full JPEG dimensions when 0 is passed, yielding arraySize <= 0 and bypassing destination array bounds checks before tjDecompress2() writes the full image.",
+    "claimed_root_cause": "Missing resolution of 0-sentinel desiredWidth/desiredHeight before computing arraySize at turbojpeg-jni.c:699-701.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJDecompressor.java",
+        "line": 377,
+        "scope": "TJDecompressor.decompress",
+        "description": "Accepts desiredWidth=0 and/or desiredHeight=0."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 699,
+        "scope": "TJDecompressor_decompress",
+        "description": "arraySize evaluates <= 0, bypassing GetArrayLength(dst) check."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1322,
+        "scope": "tjDecompress2",
+        "description": "Expands 0 dimensions to full JPEG size and writes past undersized Java array."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 699,
+        "description": "Computes actualPitch/arraySize using raw width/height (may be 0)."
+      }
+    ],
+    "blockers": [
+      "Linux Docker sandbox has no JDK installed offline, and Windows host lacks CMake and ASan-capable C toolchain to build the JNI shared library."
+    ],
+    "validation_plan": {
+      "local": "Run a JUnit test calling TJDecompressor.decompress(smallBuf, 0, 0, 0, 0, 0, TJ.PF_RGB, 0) against an ASan-instrumented JNI build."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "jni:oob-write:TJTransformer_transform-uncropped-bufsize-bypass",
+    "title": "Heap buffer overflow in TJTransformer_transform via dst buffer check ignoring OPT_CROP (2.0.90 & 2.1.0)",
+    "description": "TJTransformer_transform sizes destination check using non-zero t[i].r.w/h without verifying OPT_CROP is set, whereas tjTransform() ignores r.w/h when OPT_CROP is clear and writes the full JPEG into an undersized Java dstBufs[i].",
+    "claimed_root_cause": "Missing (t[i].options & TJXOPT_CROP) guard at turbojpeg-jni.c:1179-1180.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJTransformer.java",
+        "line": 97,
+        "scope": "TJTransformer.transform",
+        "description": "Passes TJTransform with small r.w/h and OPT_CROP unset."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 1179,
+        "scope": "TJTransformer_transform",
+        "description": "Validates dstBufs[i] against small r.w/h."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1985,
+        "scope": "tjTransform",
+        "description": "Writes full uncropped JPEG into undersized dstBufs[i] with NOREALLOC."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 1179,
+        "description": "Uses t[i].r.w/h without checking TJXOPT_CROP."
+      }
+    ],
+    "blockers": [
+      "Linux Docker sandbox has no JDK installed offline, and Windows host lacks CMake and ASan-capable C toolchain to build the JNI shared library."
+    ],
+    "validation_plan": {
+      "local": "Run TJTransformer.transform() with small r.w/h, OPT_CROP unset, and small dstBufs[0] under ASan JNI build."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "jni:spec-violation:JNICustomFilter-under-critical-lock",
+    "title": "JNI critical-region violation, local-ref leak, and unchecked exception in JNICustomFilter (2.0.90 & 2.1.0)",
+    "description": "TJTransformer_transform holds GetPrimitiveArrayCritical locks across tjTransform(), during which JNICustomFilter executes JNI allocations and arbitrary Java CallVoidMethod callbacks per MCU row without DeleteLocalRef or ExceptionCheck.",
+    "claimed_root_cause": "Calling JNI/Java functions in JNICustomFilter (turbojpeg-jni.c:1050-1088) while GetPrimitiveArrayCritical locks are held (lines 1186-1191).",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 1186,
+        "scope": "TJTransformer_transform",
+        "description": "Acquires critical array locks on source and destination arrays."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 1088,
+        "scope": "JNICustomFilter",
+        "description": "Invokes NewDirectByteBuffer, FindClass, AllocObject, and CallVoidMethod inside critical region."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 1186,
+        "description": "GetPrimitiveArrayCritical held across tjTransform()."
+      }
+    ],
+    "blockers": [
+      "Linux Docker sandbox has no JDK installed offline, and Windows host lacks CMake and ASan-capable C toolchain to build the JNI shared library."
+    ],
+    "validation_plan": {
+      "local": "Invoke TJTransformer.transform() with a TJCustomFilter under java -Xcheck:jni to observe fatal JNI critical-region violation."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "jni:uaf-double-free:handle-lifecycle-and-protected-handle",
+    "title": "Concurrent double-free/UAF in unsynchronized JNI close()/destroy() and exposed protected long handle (2.0.90 & 2.1.0)",
+    "description": "TJCompressor/TJDecompressor close() is unsynchronized, destroy() clears handle only after tjDestroy() frees memory, and TJDecompressor exposes protected long handle to subclasses.",
+    "claimed_root_cause": "Unsynchronized post-free zeroing in turbojpeg-jni.c:586-587 and protected visibility at TJDecompressor.java:922.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJDecompressor.java",
+        "line": 861,
+        "scope": "TJDecompressor.close",
+        "description": "Unsynchronized close() invokes native destroy()."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 586,
+        "scope": "TJCompressor_destroy",
+        "description": "Calls tjDestroy(handle) before clearing handle field to 0."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 586,
+        "description": "tjDestroy() runs prior to SetLongField(..., 0)."
+      }
+    ],
+    "blockers": [
+      "Linux Docker sandbox has no JDK installed offline, and Windows host lacks CMake and ASan-capable C toolchain to build the JNI shared library."
+    ],
+    "validation_plan": {
+      "local": "Run concurrent close()/decompress() threads against an ASan/TSan JNI build."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "jni:use-after-release:GetPrimitiveArrayCritical-yuv-planes",
+    "title": "Use-After-Release of GetPrimitiveArrayCritical pointers in all four planar YUV JNI functions (2.0.90 & 2.1.0)",
+    "description": "compressFromYUV, encodeYUV, decompressToYUV, and decodeYUV in turbojpeg-jni.c call SAFE_RELEASE() (ReleasePrimitiveArrayCritical) inside the plane-setup loop before passing srcPlanes/dstPlanes pointers to native tj*Planes() functions.",
+    "claimed_root_cause": "Premature ReleasePrimitiveArrayCritical at turbojpeg-jni.c:386, 469, 849, and 968 before tjCompressFromYUVPlanes/tjEncodeYUVPlanes/tjDecompressToYUVPlanes/tjDecodeYUVPlanes access the plane pointers.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJDecompressor.java",
+        "line": 492,
+        "scope": "TJDecompressor.decompressToYUV",
+        "description": "Passes Java YUV plane byte[][] arrays into native JNI."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 849,
+        "scope": "TJDecompressor_decompressToYUV",
+        "description": "Calls SAFE_RELEASE(jDstPlanes[i], dstPlanesTmp[i]) inside loop (also lines 386, 469, 968)."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 853,
+        "scope": "TJDecompressor_decompressToYUV",
+        "description": "Passes released/unpinned pointers to tjDecompressToYUVPlanes()."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 386,
+        "description": "SAFE_RELEASE before tjCompressFromYUVPlanes (line 390)."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+        "line": 849,
+        "description": "SAFE_RELEASE before tjDecompressToYUVPlanes (line 853)."
+      }
+    ],
+    "blockers": [
+      "Linux Docker sandbox has no JDK installed offline, and Windows host lacks CMake and ASan-capable C toolchain to build the JNI shared library."
+    ],
+    "validation_plan": {
+      "local": "Build libturbojpeg with -DWITH_JAVA=1 and ASan on a host with JDK, and run planar YUV JNI tests under java -Xcheck:jni with a copying GC (e.g., ZGC/Shenandoah) to confirm use-after-free."
+    }
+  },
+  {
+    "verdict": "rejected",
+    "fingerprint": "libjpeg-turbo-2.0.90/jchuff.c:jpeg_make_c_derived_tbl:uninit-ehufco-read",
+    "title": "Uninitialized dtbl->ehufco entries read on missing Huffman symbols in 2.0.90 jchuff.c (fixed in 2.1.0)",
+    "description": "2.0.90 jpeg_make_c_derived_tbl() zeroes dtbl->ehufsi but omits MEMZERO(dtbl->ehufco), allowing uninitialized heap bits to enter put_buffer when encoding with an incomplete custom Huffman table. Fixed in 2.1.0:317.",
+    "claimed_root_cause": "Missing MEMZERO(dtbl->ehufco, sizeof(dtbl->ehufco)) at libjpeg-turbo-2.0.90/jchuff.c:313.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.0.90/jchuff.c",
+        "line": 313,
+        "scope": "jpeg_make_c_derived_tbl",
+        "description": "Zeroes ehufsi but leaves unused ehufco[] slots uninitialized in 2.0.90."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.0.90/jchuff.c",
+        "line": 591,
+        "scope": "encode_one_block",
+        "description": "PUT_CODE passes ehufco[nbits] with ehufsi[nbits] == 0."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.0.90/jchuff.c",
+        "line": 313,
+        "description": "Only ehufsi is zeroed in 2.0.90; 2.1.0 adds MEMZERO(dtbl->ehufco) at line 317."
+      }
+    ],
+    "reason": "Refuted by bounded local Valgrind verification on libjpeg-turbo-2.0.90 (agents/verifier-2090-diff/artifacts/2090_jchuff_uninit_ehufco.log): encoding non-zero pixels with an incomplete custom DC Huffman table produced 0 Valgrind uninitialized-value errors because ehufsi[symbol] == 0 emits 0 bits into the output stream."
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.0.90/jdcoefct.c::smoothing_ok::uninit-prev-coef-bits-latch",
+    "title": "Uninitialized prev_coef_bits_latch read in 2.0.90 progressive block smoothing on incomplete first scan (PDF #2, fixed in 2.1.0)",
+    "description": "In libjpeg-turbo-2.0.90, smoothing_ok() allocates coef_bits_latch without zeroing and leaves prev_coef_bits_latch uninitialized when input_scan_number == 1. Decompressing a truncated progressive JPEG reads uninitialized heap memory (213 Valgrind errors on clusterfuzz-testcase-5728375846731776.txt). Fixed in 2.1.0 (0 Valgrind errors).",
+    "root_cause": "Missing 'else prev_coef_bits_latch[coefi] = -1;' in libjpeg-turbo-2.0.90/jdcoefct.c:407-408.",
+    "intended_behavior": "Initialize prev_coef_bits_latch to -1 on scan 1 so decompress_smooth_data() never reads uninitialized heap memory.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.0.90/jdmarker.c",
+        "line": 377,
+        "scope": "get_sos",
+        "description": "Parses scan 1 of a truncated progressive JPEG."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.0.90/jdcoefct.c",
+        "line": 407,
+        "scope": "smoothing_ok",
+        "description": "Leaves prev_coef_bits_latch uninitialized when input_scan_number == 1."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.0.90/jdcoefct.c",
+        "line": 521,
+        "scope": "decompress_smooth_data",
+        "description": "Branches and shifts on uninitialized heap values (lines 521,608,628,648,666,685)."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.0.90/jdcoefct.c",
+        "line": 407,
+        "description": "Missing else initialization."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jdcoefct.c",
+        "line": 409,
+        "description": "Fixed in 2.1.0 with else prev_coef_bits_latch[coefi] = -1;."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "data_state",
+        "description": "Truncated single-scan progressive JPEG decoded by libjpeg-turbo-2.0.90 with default block smoothing."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted malformed progressive JPEG triggers uninitialized heap reads in 2.0.90.",
+      "payloads": [
+        "clusterfuzz-testcase-5728375846731776.txt (existing repo fixture)."
+      ],
+      "instructions": [
+        "Run Valgrind --track-origins=yes on 2.0.90/build-plain/djpeg vs 2.1.0 plain djpeg-static inside locked-down Docker sandbox (see agents/verifier-2090-diff/artifacts/pdf2_jdcoefct_uninit_valgrind.log)."
+      ],
+      "observed_result": "2.0.90: 213 Valgrind errors from 11 contexts at jdcoefct.c:521,608,628,648,666,685. 2.1.0: 0 errors."
+    },
+    "remediation": {
+      "strategy": "Upgrade to libjpeg-turbo 2.1.0 or add 'else prev_coef_bits_latch[coefi] = -1;' in smoothing_ok().",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.0.90/jdcoefct.c",
+          "fixed_code": "if (cinfo->input_scan_number > 1)\n  prev_coef_bits_latch[coefi] = prev_coef_bits[coefi];\nelse\n  prev_coef_bits_latch[coefi] = -1;"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "high",
+        "reason": "Triggered by any truncated scan-1 progressive JPEG under default settings in 2.0.90."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Uninitialized heap memory read influencing output pixels and shift operations."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Confirmed 213 Valgrind errors on 2.0.90 vs 0 on 2.1.0 (agents/verifier-2090-diff/artifacts/pdf2_jdcoefct_uninit_valgrind.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.0.90/jdhuff.h::HUFF_DECODE_FAST::fast-path-buffer-overread-and-size-underflow",
+    "title": "Heap buffer over-read and size_t bytes_in_buffer underflow in 2.0.90 HUFF_DECODE_FAST / decode_mcu_fast (fixed in 2.1.0)",
+    "description": "In libjpeg-turbo-2.0.90, HUFF_DECODE_FAST omits 'if (nb > 16) s = 0;', allowing an all-1s (0xFF 0x00) stream with a crafted 256-symbol DHT to consume 516 bytes per block in decode_mcu_fast(), exceeding BUFSIZE (512 bytes). This reads out-of-bounds past the heap input buffer and underflows size_t bytes_in_buffer to SIZE_MAX - 3. Fixed in 2.1.0.",
+    "root_cause": "Missing 'if (nb > 16) s = 0;' guard in libjpeg-turbo-2.0.90/jdhuff.h:237 violates decode_mcu_fast's 512-byte BUFSIZE consumption invariant.",
+    "intended_behavior": "Invalid >16-bit Huffman codes must return symbol 0 so decode_mcu_fast never reads past BUFSIZE bytes.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.0.90/jdmarker.c",
+        "line": 473,
+        "scope": "get_dht",
+        "description": "Parses 256-symbol DC and AC Huffman tables with huffval[255] = 15 / 0x0F."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.0.90/jdhuff.h",
+        "line": 237,
+        "scope": "HUFF_DECODE_FAST",
+        "description": "Returns huffval[255] on 17-bit all-1s sequence instead of 0, consuming 32 bits per AC coefficient."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.0.90/jdhuff.c",
+        "line": 689,
+        "scope": "decode_mcu_fast",
+        "description": "Reads past the end of the 1160-byte heap input buffer and underflows bytes_in_buffer at line 723."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.0.90/jdhuff.h",
+        "line": 237,
+        "description": "Missing nb > 16 guard."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jdhuff.h",
+        "line": 237,
+        "description": "Fixed in 2.1.0 via 'if (nb > 16) s = 0;'."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "64-bit build of libjpeg-turbo-2.0.90 decompressing an untrusted baseline JPEG."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted producer supplies a 1160-byte baseline JPEG with crafted DHT and 512 bytes of 0xFF 0x00 entropy data to tjDecompress2() / libjpeg 2.0.90.",
+      "payloads": [
+        "1160-byte baseline JPEG with 256-symbol DHT (bits[9]=255, bits[10]=1, huffval[255]=15/0x0F) and 256 pairs of 0xFF 0x00."
+      ],
+      "instructions": [
+        "Link test harness against libjpeg-turbo-2.0.90/build-asan/libturbojpeg.a inside locked-down Docker sandbox.",
+        "Run test_huff_2090 (see agents/verifier-2090-diff/artifacts/2090_jdhuff_fast_overread.log)."
+      ],
+      "observed_result": "AddressSanitizer: heap-buffer-overflow READ of size 1 at 0x61a000000508 (0 bytes right of 1160-byte region) in decode_mcu_fast (libjpeg-turbo-2.0.90/jdhuff.c:689:11); exit code 1."
+    },
+    "remediation": {
+      "strategy": "Upgrade to libjpeg-turbo 2.1.0 or backport the 'if (nb > 16) s = 0;' guard in jdhuff.h.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.0.90/jdhuff.h",
+          "fixed_code": "if (nb > 16) s = 0;\nelse s = htbl->pub->huffval[(int)(s + htbl->valoffset[nb]) & 0xFF];"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "high",
+        "reason": "Reachable from any untrusted baseline JPEG on default 64-bit libjpeg-turbo 2.0.90 builds."
+      },
+      "impact": {
+        "score": "high",
+        "reason": "Heap buffer over-read and unsigned bytes_in_buffer underflow leading to unbounded OOB reads / crash."
+      },
+      "overall_severity": "high"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Directly reproduced under ASan (agents/verifier-2090-diff/artifacts/2090_jdhuff_fast_overread.log)."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "libjpeg-turbo-2.0.90/jdphuff.c+jdarith.c::start_pass::uninit-prev-coef-bits",
+    "title": "Uninitialized prev_coef_bits in 2.0.90 jdphuff.c and jdarith.c on scan 1 (PDF #13, fixed in 2.1.0)",
+    "description": "In 2.0.90, start_pass_phuff_decoder() (jdphuff.c:131) and start_pass() (jdarith.c:673) skip setting prev_coef_bit_ptr[coefi] = 0 when input_scan_number == 1. Fixed in 2.1.0. (Note: no truncated SOF9/SOF10 FSM loop bug exists in jdarith.c.)",
+    "claimed_root_cause": "Missing else branch initializing prev_coef_bit_ptr[coefi] = 0 in 2.0.90/jdphuff.c:131 and 2.0.90/jdarith.c:673.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.0.90/jdphuff.c",
+        "line": 131,
+        "scope": "start_pass_phuff_decoder",
+        "description": "Leaves prev_coef_bit_ptr uninitialized on scan 1 (identically jdarith.c:673)."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.0.90/jdcoefct.c",
+        "line": 518,
+        "scope": "decompress_smooth_data",
+        "description": "Copies and reads uninitialized prev_coef_bits when scan 2 is incomplete."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.0.90/jdphuff.c",
+        "line": 131,
+        "description": "Missing else prev_coef_bit_ptr[coefi] = 0;."
+      },
+      {
+        "file": "libjpeg-turbo-2.0.90/jdarith.c",
+        "line": 673,
+        "description": "Identical missing else in arithmetic progressive decoder."
+      }
+    ],
+    "blockers": [
+      "Initial 2-component truncated scan fixture returned 0 Valgrind errors (agents/verifier-2090-diff/artifacts/pdf13_jdphuff_jdarith_uninit_valgrind.log) because scan 2 did not satisfy smoothing_ok() criteria for component 0; requires a multi-scan fixture where scan 1 is DC+AC for component 0 and scan 2 is an incomplete DC scan for component 1."
+    ],
+    "validation_plan": {
+      "local": "Run Valgrind --track-origins=yes on 2.0.90 vs 2.1.0 plain djpeg using a 2-component progressive JPEG with Scan 1 (comp 0 DC) + Scan 2 (comp 1 incomplete DC) where smoothing_ok() activates on component 0."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.0.90/rdbmp.c:start_input_bmp:signed-int-overflow-and-bpad-wrap",
+    "title": "Signed 32-bit integer overflows in biWidth scaling in 2.0.90 rdbmp.c (PDF #14, fixed in 2.1.0)",
+    "description": "In libjpeg-turbo-2.0.90, start_input_bmp() computes biWidth * 3 (line 578), biWidth * 4 (line 589), and biWidth * input_components (line 634) in 32-bit signed int before casting to JDIMENSION, causing signed integer overflow UB. (Note: biHeight=INT_MIN was already rejected at line 523 in 2.0.90.) Fixed in 2.1.0.",
+    "root_cause": "Unchecked 32-bit signed int multiplications in libjpeg-turbo-2.0.90/rdbmp.c:578, 589, 634.",
+    "intended_behavior": "Validate (unsigned long long)biWidth * 3ULL <= 0xFFFFFFFFULL before computing row_width.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.0.90/rdbmp.c",
+        "line": 485,
+        "scope": "start_input_bmp",
+        "description": "Reads biWidth = 0x2AAAAAAB (715827883) from 54-byte 24-bit BMP header."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.0.90/rdbmp.c",
+        "line": 578,
+        "scope": "start_input_bmp",
+        "description": "biWidth * 3 overflows 32-bit signed int (and again at line 634)."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.0.90/rdbmp.c",
+        "line": 578,
+        "description": "Unchecked signed int multiply biWidth * 3."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/rdbmp.c",
+        "line": 583,
+        "description": "2.1.0 adds 64-bit unsigned overflow check."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "data_state",
+        "description": "Crafted 54-byte BMP with biWidth >= 0x2AAAAAAB processed by cjpeg/tjLoadImage 2.0.90."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted 54-byte BMP triggers signed integer overflow UB in 2.0.90 rdbmp.c.",
+      "payloads": [
+        "54-byte 24-bit BMP header with biWidth=0x2AAAAAAB, biHeight=1."
+      ],
+      "instructions": [
+        "Run 2.0.90/build-asan/cjpeg (ASan+UBSan) on bmp_ovf.bmp inside locked-down Docker sandbox (see agents/verifier-2090-diff/artifacts/pdf14_rdbmp_ubsan_and_rdppm_valgrind.log)."
+      ],
+      "observed_result": "2.0.90 UBSan: runtime error: signed integer overflow: 715827883 * 3 cannot be represented in type 'int' at rdbmp.c:578:38 and rdbmp.c:634:27 (exit 1)."
+    },
+    "remediation": {
+      "strategy": "Upgrade to libjpeg-turbo 2.1.0 (and additionally guard +3 padding headroom against 0xFFFFFFFCULL).",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.0.90/rdbmp.c",
+          "fixed_code": "if ((unsigned long long)biWidth * 3ULL > 0xFFFFFFFCULL) ERREXIT(cinfo, JERR_WIDTH_OVERFLOW);"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "Triggered by a 54-byte BMP header on 2.0.90."
+      },
+      "impact": {
+        "score": "low",
+        "reason": "Signed integer overflow UB / UBSan abort (downstream alloc_sarray MAX_ALLOC_CHUNK mitigates heap OOB under default build)."
+      },
+      "overall_severity": "low"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Directly reproduced under UBSan (agents/verifier-2090-diff/artifacts/pdf14_rdbmp_ubsan_and_rdppm_valgrind.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.0.90/rdppm.c:start_input_ppm:uninit-rescale-heap-disclosure",
+    "title": "Uninitialized heap read from source->rescale[maxval+1..255] in 2.0.90 raw PGM/PPM readers (PDF #14, fixed in 2.1.0)",
+    "description": "In libjpeg-turbo-2.0.90, start_input_ppm() allocates source->rescale[0..255] without zeroing and only populates [0..maxval]. Raw P5/P6 images with maxval < 255 containing pixel bytes > maxval read uninitialized heap bytes into output. Fixed in 2.1.0 via MEMZERO.",
+    "root_cause": "Missing MEMZERO(source->rescale, ...) in libjpeg-turbo-2.0.90/rdppm.c:712-715.",
+    "intended_behavior": "Zero-initialize the full rescale table before populating 0..maxval.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.0.90/rdppm.c",
+        "line": 578,
+        "scope": "start_input_ppm",
+        "description": "Parses raw P6 PPM with maxval=1."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.0.90/rdppm.c",
+        "line": 712,
+        "scope": "start_input_ppm",
+        "description": "Allocates 256-byte rescale table without MEMZERO, leaving indices 2..255 uninitialized."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.0.90/rdppm.c",
+        "line": 422,
+        "scope": "get_rgb_row",
+        "description": "Reads uninitialized rescale[0xFF] into compressed JPEG output."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.0.90/rdppm.c",
+        "line": 712,
+        "description": "Unzeroed alloc_small for source->rescale."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/rdppm.c",
+        "line": 733,
+        "description": "2.1.0 adds MEMZERO(source->rescale, ...)."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "data_state",
+        "description": "Raw P5/P6 image with maxval < 255 containing bytes > maxval processed by cjpeg/tjLoadImage 2.0.90."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted P6 PPM file with maxval=1 and byte 0xFF leaks uninitialized heap bytes into output image on 2.0.90.",
+      "payloads": [
+        "Minimal 2x2 P6 PPM with maxval=1 and 12 bytes of 0xFF."
+      ],
+      "instructions": [
+        "Run Valgrind --track-origins=yes on 2.0.90 vs 2.1.0 plain cjpeg inside locked-down Docker sandbox (see agents/verifier-2090-diff/artifacts/pdf14_rdbmp_ubsan_and_rdppm_valgrind.log)."
+      ],
+      "observed_result": "2.0.90: 16 Valgrind errors from 4 contexts (Use of uninitialised value from jinit_read_ppm rdppm.c:748). 2.1.0: 0 errors."
+    },
+    "remediation": {
+      "strategy": "Upgrade to libjpeg-turbo 2.1.0 or add MEMZERO(source->rescale, ...) in start_input_ppm().",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.0.90/rdppm.c",
+          "fixed_code": "MEMZERO(source->rescale, (size_t)(((long)MAX(maxval, 255) + 1L) * sizeof(JSAMPLE)));"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "Triggered by any crafted P5/P6 file with maxval < 255 on 2.0.90."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Up to 254 uninitialized heap bytes disclosed into output pixels."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Confirmed 16 Valgrind errors on 2.0.90 vs 0 on 2.1.0 (agents/verifier-2090-diff/artifacts/pdf14_rdbmp_ubsan_and_rdppm_valgrind.log)."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "libjpeg-turbo-2.0.90/simd/x86_64/jcphuff-sse2.asm:jsimd_encode_mcu_AC_refine_prepare_sse2:oob-symbol-index",
+    "title": "Heap OOB write/read in 2.0.90 progressive AC refinement SSE2 encoder (PDF #5, fixed in 2.1.0)",
+    "description": "In 2.0.90 x86_64/i386 jcphuff-sse2.asm, missing 'test LEN, 15 / je .PADDINGR' after .BLOOPR16 shifts VALUES by +16 bytes when Sl % 16 == 0, allowing misaligned zerobits to pass symbol >= 257 to emit_symbol() (OOB write into count_ptrs[tbl][257] and OOB read from ehufco/ehufsi[256]). Fixed in 2.1.0.",
+    "claimed_root_cause": "Missing multiple-of-16 jump at libjpeg-turbo-2.0.90/simd/x86_64/jcphuff-sse2.asm:506 (fixed at 2.1.0:507-508).",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.0.90/cjpeg.c",
+        "line": 678,
+        "scope": "main",
+        "description": "Progressive compression with -scans containing AC refinement scan of length Sl in {16,32,48}."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.0.90/simd/x86_64/jcphuff-sse2.asm",
+        "line": 506,
+        "scope": "jsimd_encode_mcu_AC_refine_prepare_sse2",
+        "description": "Falls through into .TRYR7 shifting VALUES by +16 bytes."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.0.90/jcphuff.c",
+        "line": 383,
+        "scope": "emit_symbol",
+        "description": "Writes count_ptrs[tbl_no][symbol]++ out of bounds when symbol >= 257."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.0.90/simd/x86_64/jcphuff-sse2.asm",
+        "line": 506,
+        "description": "Missing test LEN, 15 / je .PADDINGR."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/simd/x86_64/jcphuff-sse2.asm",
+        "line": 507,
+        "description": "2.1.0 patch adds test LEN, 15 / je .PADDINGR."
+      }
+    ],
+    "blockers": [
+      "Standard testorig.ppm + test.scan exited 0 under GCC ASan (see agents/verifier-gcc-asan/artifacts/pdf5_sse2_jcphuff_gcc.log) because testorig.ppm coefficients did not hit EOB==0 with absvalues[31]>=2; requires a targeted coefficient/pixel pattern with Sl=32 AC refinement to trigger symbol>=257."
+    ],
+    "validation_plan": {
+      "local": "Supply a synthetic high-frequency 8x8 block (non-zero quantized AC coefficient at zigzag index 41 and zeros at 10..40) to 2.0.90 cjpeg -scans test.scan built with GCC ASan + -DWITH_SIMD=1."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.0.90/turbojpeg.c:bailout-missing-term-destination-uaf",
+    "title": "Double-free and memory leak on error after automatic reallocation in 2.0.90 TurboJPEG bailout paths (fixed in 2.1.0)",
+    "description": "In libjpeg-turbo-2.0.90, tjCompress2(), tjCompressFromYUVPlanes(), and tjTransform() jump to bailout without calling (*cinfo->dest->term_destination)(cinfo). If empty_mem_output_buffer() reallocated and freed the initial output buffer before an error occurred, the caller's pointer still references freed memory (double-free on tjFree()) while leaking the reallocated buffer. Fixed in 2.1.0.",
+    "root_cause": "Missing (*cinfo->dest->term_destination)(cinfo) in bailout blocks of libjpeg-turbo-2.0.90/turbojpeg.c:692, 1060, and 1977.",
+    "intended_behavior": "On error after reallocation, term_destination must update *outbuffer to the current live allocation before returning to the caller.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.0.90/turbojpeg.c",
+        "line": 1833,
+        "scope": "tjTransform",
+        "description": "Caller invokes tjTransform() with dst=NULL (auto-alloc) on a JPEG containing >4096 bytes of COM markers."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.0.90/jdatadst-tj.c",
+        "line": 106,
+        "scope": "empty_mem_output_buffer",
+        "description": "Reallocates output buffer and frees initial 4096-byte chunk without updating *outbuffer."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.0.90/turbojpeg.c",
+        "line": 1977,
+        "scope": "tjTransform",
+        "description": "Error bailout skips term_destination, returning dangling freed pointer to caller; subsequent tjFree(dst) double-frees."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.0.90/turbojpeg.c",
+        "line": 1977,
+        "description": "Calls jpeg_abort_compress without term_destination."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 2042,
+        "description": "2.1.0 calls term_destination when alloc != 0 before jpeg_abort_compress."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Application using libjpeg-turbo-2.0.90 auto-allocated TurboJPEG output buffers frees dst on error return (standard cleanup pattern)."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted JPEG with >4096B markers causing an error during tjTransform/tjCompress2 triggers double-free during standard caller error cleanup.",
+      "payloads": [
+        "Valid JPEG with a 5000-byte COM marker passed to tjTransform() with a failing customFilter, followed by tjFree(dst)."
+      ],
+      "instructions": [
+        "Link harness against 2.0.90 and 2.1.0 ASan libturbojpeg.a inside locked-down Docker sandbox.",
+        "Run test_bailout_2090 and test_bailout_210 (see agents/verifier-2090-diff/artifacts/2090_turbojpeg_bailout_double_free.log)."
+      ],
+      "observed_result": "2.0.90: AddressSanitizer attempting double-free on 0x621000001500 in tjFree (freed in empty_mem_output_buffer jdatadst-tj.c:106), exit 1. 2.1.0: clean exit 0."
+    },
+    "remediation": {
+      "strategy": "Upgrade to libjpeg-turbo 2.1.0 or call (*cinfo->dest->term_destination)(cinfo) in bailout when alloc != 0 and global_state > CSTATE_START.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.0.90/turbojpeg.c",
+          "fixed_code": "if (cinfo->global_state > CSTATE_START) {\n  if (alloc) (*cinfo->dest->term_destination) (cinfo);\n  jpeg_abort_compress(cinfo);\n}"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "Triggered whenever an error occurs after output buffer reallocation (>4096 bytes) on 2.0.90."
+      },
+      "impact": {
+        "score": "high",
+        "reason": "Heap double-free corruption and memory leak in caller process."
+      },
+      "overall_severity": "high"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Directly reproduced under ASan on 2.0.90 and confirmed fixed on 2.1.0 (agents/verifier-2090-diff/artifacts/2090_turbojpeg_bailout_double_free.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.0.90/turbojpeg.c:tjDecompress2:missing-progressive-scan-limit",
+    "title": "TurboJPEG 2.0.90 lacks progressive scan-count limits (TJFLAG_LIMITSCANS added in 2.1.0, PDF #6)",
+    "description": "libjpeg-turbo-2.0.90 TurboJPEG API has no scan-count limit across tjDecompress2(), tjDecompressToYUVPlanes(), and tjTransform(). Version 2.1.0 introduces opt-in TJFLAG_LIMITSCANS (note: via tjDecompress2, not nonexistent tjDecompress3), aborting at scan 501 with 'Progressive JPEG image has more than 500 scans'.",
+    "root_cause": "Absence of TJFLAG_LIMITSCANS and progress_monitor hook in libjpeg-turbo-2.0.90/turbojpeg.c.",
+    "intended_behavior": "Provide and enforce an upper bound on progressive JPEG scans during TurboJPEG decompression and transformation.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.0.90/turbojpeg.c",
+        "line": 1241,
+        "scope": "tjDecompress2",
+        "description": "Decompresses a 515-scan progressive JPEG with no scan-limit flag available."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.0.90/turbojpeg.c",
+        "line": 1290,
+        "scope": "tjDecompress2",
+        "description": "Calls jpeg_start_decompress() with dinfo->progress == NULL, looping over all scans without limit."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.0.90/turbojpeg.c",
+        "line": 1290,
+        "description": "No progress monitor installed in 2.0.90."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 129,
+        "description": "2.1.0 aborts when scan_no > 500 under TJFLAG_LIMITSCANS."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Application uses libjpeg-turbo-2.0.90 TurboJPEG API (or 2.1.0 without passing opt-in TJFLAG_LIMITSCANS)."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted producer supplies a small progressive JPEG containing >500 scans to a TurboJPEG service.",
+      "payloads": [
+        "Synthetic 515-scan progressive JPEG derived from seeds/progressive.jpg."
+      ],
+      "instructions": [
+        "Compile test_limitscans.c against 2.0.90 and 2.1.0 libturbojpeg.a inside locked-down Docker sandbox (see agents/verifier-resources-210/artifacts/pdf6_tjflag_limitscans_2090_vs_210.log)."
+      ],
+      "observed_result": "2.0.90: API_HAS_TJFLAG_LIMITSCANS=0 (no scan-count limit). 2.1.0: API_HAS_TJFLAG_LIMITSCANS=1, aborts with 'Progressive JPEG image has more than 500 scans'."
+    },
+    "remediation": {
+      "strategy": "Upgrade to libjpeg-turbo 2.1.0 and pass TJFLAG_LIMITSCANS to tjDecompress2(), tjDecompressToYUVPlanes(), and tjTransform().",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/turbojpeg.c",
+          "fixed_code": "/* Callers should pass TJFLAG_LIMITSCANS; also reset dinfo->progress = NULL in bailout. */"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "high",
+        "reason": "Any untrusted multi-scan progressive JPEG triggers unbounded scan processing on 2.0.90."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Severe CPU amplification / DoS in TurboJPEG callers."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Confirmed API difference and 500-scan abort message between 2.0.90 and 2.1.0 (agents/verifier-resources-210/artifacts/pdf6_tjflag_limitscans_2090_vs_210.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/cdjpeg.c:start_progress_monitor:trace-level-disables-maxscans",
+    "title": "-verbose / -debug silently disables -maxscans DoS protection in djpeg and jpegtran (2.0.90 & 2.1.0)",
+    "description": "start_progress_monitor() skips attaching cinfo->progress whenever cinfo->err->trace_level != 0. Because -maxscans is enforced exclusively inside progress_monitor(), adding -verbose or -debug to djpeg or jpegtran silently disables the scan-count abort limit.",
+    "root_cause": "cdjpeg.c:67 gates attaching cinfo->progress on 'if (cinfo->err->trace_level == 0)' instead of gating only console percentage reporting.",
+    "intended_behavior": "-maxscans must always be enforced regardless of whether -verbose or -debug logging is enabled.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/djpeg.c",
+        "line": 287,
+        "scope": "parse_switches",
+        "description": "-verbose/-debug increments trace_level while -maxscans sets max_scans (line 367); equivalent in jpegtran.c:252,301."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/cdjpeg.c",
+        "line": 67,
+        "scope": "start_progress_monitor",
+        "description": "Because trace_level != 0, skips assigning cinfo->progress = &progress->pub."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jdapistd.c",
+        "line": 64,
+        "scope": "jpeg_start_decompress",
+        "description": "cinfo->progress is NULL, so progress_monitor() (cdjpeg.c:33-41) never runs and all scans execute unbounded."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/cdjpeg.c",
+        "line": 67,
+        "description": "if (cinfo->err->trace_level == 0) skips attaching progress monitor."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/cdjpeg.c",
+        "line": 36,
+        "description": "max_scans abort check runs only inside progress_monitor()."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Operator invokes djpeg or jpegtran with both -maxscans and -verbose/-debug."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted producer supplies a multi-scan progressive JPEG (10 scans) to a pipeline running djpeg/jpegtran with -maxscans 2 -verbose.",
+      "payloads": [
+        "seeds/progressive.jpg (10 progressive scans)."
+      ],
+      "instructions": [
+        "Run djpeg -maxscans 2 vs djpeg -maxscans 2 -verbose (and jpegtran equivalents) on /src/seeds/progressive.jpg inside locked-down Docker sandbox (see agents/verifier-resources-210/artifacts/cdjpeg_verbose_bypasses_maxscans.log and agents/verifier-clean-nopie/artifacts/jpegtran_drop_nopie.log)."
+      ],
+      "observed_result": "djpeg/jpegtran -maxscans 2 aborts with 'Scan number 3 exceeds maximum scans (2)' (exit 1); adding -verbose bypasses the limit completely, decodes all 10 scans to EOI, and exits 0."
+    },
+    "remediation": {
+      "strategy": "Always attach cinfo->progress in start_progress_monitor() when max_scans > 0 (or gate only progress->report on trace_level == 0).",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/cdjpeg.c",
+          "fixed_code": "progress->pub.progress_monitor = progress_monitor;\nprogress->report = (cinfo->err->trace_level == 0);\ncinfo->progress = &progress->pub;"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "Occurs whenever diagnostic logging (-verbose/-debug) is enabled alongside -maxscans."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Silently defeats explicit progressive-scan CPU DoS protection."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Directly reproduced on both djpeg and jpegtran in sandbox (agents/verifier-resources-210/artifacts/cdjpeg_verbose_bypasses_maxscans.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/djpeg.c:main:memsrc-unbounded-realloc-and-overflow",
+    "title": "djpeg -memsrc bypasses -maxmemory via unbounded linear +4096 realloc (2.0.90 & 2.1.0)",
+    "description": "djpeg -memsrc reads the entire untrusted input into heap via realloc(inbuffer, insize + 4096) prior to jpeg_read_header(), completely bypassing -maxmemory / JPEGMEM and incurring quadratic relocation overhead on relocating allocators.",
+    "root_cause": "djpeg.c:646-666 buffers input with unbounded linear +4096 realloc() without consulting cinfo.mem->max_memory_to_use.",
+    "intended_behavior": "-memsrc buffering must enforce max_memory_to_use and grow geometrically with overflow checks.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/djpeg.c",
+        "line": 388,
+        "scope": "parse_switches",
+        "description": "-memsrc and -maxmemory 1m configured."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/djpeg.c",
+        "line": 649,
+        "scope": "main",
+        "description": "realloc(inbuffer, insize + 4096) allocates full 8.39 MB input (319 MB peak RSS under ASan) ignoring -maxmemory 1m."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/djpeg.c",
+        "line": 649,
+        "description": "Linear realloc(inbuffer, insize + INPUT_BUF_SIZE) with no max_memory_to_use check."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Operator runs djpeg -memsrc -maxmemory N on untrusted large input."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted large file defeats -maxmemory 1m when djpeg is invoked with -memsrc.",
+      "payloads": [
+        "8.39 MB padded JPEG input passed to djpeg -maxmemory 1m -memsrc."
+      ],
+      "instructions": [
+        "Run djpeg -maxmemory 1m -memsrc on 8.39 MB input inside locked-down Docker sandbox (see agents/verifier-resources-210/artifacts/djpeg_memsrc_bypasses_maxmemory.log)."
+      ],
+      "observed_result": "exit=0, peak_rss_kb=319660 (~319 MB under ASan) despite -maxmemory 1m."
+    },
+    "remediation": {
+      "strategy": "Enforce max_memory_to_use cap and geometric buffer doubling with size_t overflow checks in djpeg.c:646-666.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/djpeg.c",
+          "fixed_code": "/* Check against cinfo.mem->max_memory_to_use and double capacity with overflow guard. */"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "low",
+        "reason": "Requires explicit -memsrc CLI flag (non-default)."
+      },
+      "impact": {
+        "score": "low",
+        "reason": "Memory quota bypass and linear-realloc amplification in CLI process."
+      },
+      "overall_severity": "low"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Observed directly in sandbox (agents/verifier-resources-210/artifacts/djpeg_memsrc_bypasses_maxmemory.log)."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "libjpeg-turbo-2.1.0/jdatadst-tj.c:empty_mem_output_buffer:size-t-doubling-overflow",
+    "title": "Unchecked size_t doubling overflow in empty_mem_output_buffer() (jdatadst-tj.c & jdatadst.c) causes heap overflow on 32-bit (2.0.90 & 2.1.0)",
+    "description": "Both jdatadst-tj.c:98 and jdatadst.c:138 compute nextsize = dest->bufsize * 2 without overflow checks. On 32-bit platforms, doubling 0x80000000 wraps nextsize to 0, malloc(0) succeeds, and MEMCOPY copies 2 GiB into a 0-byte chunk.",
+    "claimed_root_cause": "Missing dest->bufsize > SIZE_MAX / 2 check before multiplying by 2 at jdatadst-tj.c:98 and jdatadst.c:138.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jdatadst-tj.c",
+        "line": 151,
+        "scope": "jpeg_mem_dest_tj",
+        "description": "Initializes memory destination (parallel in jdatadst.c:251)."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jdatadst-tj.c",
+        "line": 104,
+        "scope": "empty_mem_output_buffer",
+        "description": "MEMCOPY writes dest->bufsize bytes into wrapped malloc(0) buffer (parallel in jdatadst.c:144)."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jdatadst-tj.c",
+        "line": 98,
+        "description": "Unchecked nextsize = dest->bufsize * 2;."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jdatadst.c",
+        "line": 138,
+        "description": "Identical unchecked doubling in standard libjpeg memory dest."
+      }
+    ],
+    "blockers": [
+      "32-bit multilib toolchain (-m32) is not installed in the local Docker container (and 64-bit natural doubling requires 8 EiB)."
+    ],
+    "validation_plan": {
+      "local": "Run a 32-bit ASan white-box test invoking empty_mem_output_buffer() with dest->bufsize = 0x80000000."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "libjpeg-turbo-2.1.0/jdatasrc-tj.c:skip_input_data:signed-long-truncation-oob",
+    "title": "Signed long truncation of bytes_in_buffer in skip_input_data() (jdatasrc-tj.c & jdatasrc.c) causes OOB read on >= 2 GiB inputs on LLP64/ILP32 (2.0.90 & 2.1.0)",
+    "description": "Both jdatasrc-tj.c:119 and jdatasrc.c:172 cast size_t bytes_in_buffer to signed long. On Win64 LLP64 and ILP32 (32-bit long), buffers >= 2 GiB turn negative, overflowing num_bytes and advancing next_input_byte out of bounds relative to static mybuffer[4].",
+    "claimed_root_cause": "Casting unsigned size_t bytes_in_buffer to signed long at jdatasrc-tj.c:119-120 and jdatasrc.c:172-173.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jdatasrc-tj.c",
+        "line": 163,
+        "scope": "jpeg_mem_src_tj",
+        "description": "Accepts unsigned long insize >= 0x80000000 (parallel in jdatasrc.c:292)."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jdatasrc-tj.c",
+        "line": 126,
+        "scope": "skip_input_data",
+        "description": "Adds wrapped negative num_bytes to static 4-byte mybuffer (parallel in jdatasrc.c:179)."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jdatasrc-tj.c",
+        "line": 119,
+        "description": "while (num_bytes > (long)src->bytes_in_buffer)."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jdatasrc.c",
+        "line": 172,
+        "description": "Identical signed long cast in standard libjpeg memory source."
+      }
+    ],
+    "blockers": [
+      "Requires 32-bit long (Windows LLP64 or Linux -m32) with ASan; Linux Docker sandbox lacks -m32 multilib (and 2 GiB cap for skip_input_data), and Windows host lacks CMake and ASan-capable C toolchain."
+    ],
+    "validation_plan": {
+      "local": "On Windows x64 (MSVC ASan) or 32-bit Linux, pass a 2 GiB + 64B buffer containing an APP1 marker to jpeg_mem_src / tjDecompressHeader3."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/jdcoefct.c::decompress_smooth_data::missing-access-rows-increment-row1-uninit-read",
+    "title": "Missing access_rows increment on output_iMCU_row == 1 causes uninitialized heap read in decompress_smooth_data() (2.0.90 & 2.1.0)",
+    "description": "In decompress_smooth_data(), the 'else if (cinfo->output_iMCU_row > 0)' branch omits 'access_rows += compptr->v_samp_factor;' before calling access_virt_barray(start_row=0) and advancing buffer += compptr->v_samp_factor. In buffered_image progressive decoding, the highest accessed row is not pre-zeroed by jmemmgr.c:965-972, causing 92 Valgrind uninitialized-memory reads in jdcoefct.c.",
+    "root_cause": "Missing 'access_rows += compptr->v_samp_factor;' at libjpeg-turbo-2.1.0/jdcoefct.c:498-503.",
+    "intended_behavior": "access_rows must cover every row dereferenced after shifting buffer forward by compptr->v_samp_factor.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jdcoefct.c",
+        "line": 478,
+        "scope": "decompress_smooth_data",
+        "description": "Computes access_rows=3 for output_iMCU_row==1 on a 32x32 buffered_image progressive JPEG."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/jdcoefct.c",
+        "line": 498,
+        "scope": "decompress_smooth_data",
+        "description": "Calls access_virt_barray(start_row=0, num_rows=3) without adding v_samp_factor (1), leaving row 3 unzeroed."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jdcoefct.c",
+        "line": 617,
+        "scope": "decompress_smooth_data",
+        "description": "Reads uninitialized DC values from mem_buffer[3] via next_next_block_row (92 Valgrind errors at lines 617,637,655,674,774,784)."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jdcoefct.c",
+        "line": 492,
+        "description": "output_iMCU_row > 1 properly adds 2 * v_samp_factor."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jdcoefct.c",
+        "line": 498,
+        "description": "output_iMCU_row > 0 omits access_rows += compptr->v_samp_factor."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Application uses libjpeg buffered_image=TRUE progressive rendering with block smoothing enabled."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted 3-component progressive JPEG rendered progressively via buffered_image=TRUE leaks uninitialized heap data into smoothed pixels.",
+      "payloads": [
+        "32x32 3-component progressive JPEG with separate per-component DC scans rendered via jpeg_start_output(&cinfo, 2) after scan 3 SOS."
+      ],
+      "instructions": [
+        "Compile plain GCC debug build of libjpeg-turbo-2.1.0 inside locked-down Docker sandbox.",
+        "Run t_row1 under valgrind --track-origins=yes (see agents/verifier-clean-nopie/artifacts/210_jdcoefct_row1_uninit_nopie.log)."
+      ],
+      "observed_result": "Valgrind Memcheck reports 92 errors from 8 contexts: Conditional jump or move / Use of uninitialised value in decompress_smooth_data (jdcoefct.c:617,637,655,674,774,784)."
+    },
+    "remediation": {
+      "strategy": "Add 'access_rows += compptr->v_samp_factor;' inside the 'else if (cinfo->output_iMCU_row > 0)' branch at jdcoefct.c:498.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/jdcoefct.c",
+          "fixed_code": "} else if (cinfo->output_iMCU_row > 0) {\n  access_rows += compptr->v_samp_factor;\n  buffer = (*cinfo->mem->access_virt_barray)..."
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "Occurs on normal 3-component progressive JPEGs in buffered_image progressive display mode."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Reads uninitialized heap memory into output pixels (information disclosure)."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Directly confirmed via Valgrind on libjpeg-turbo-2.1.0 (agents/verifier-clean-nopie/artifacts/210_jdcoefct_row1_uninit_nopie.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/jdcoefct.c::decompress_smooth_data::vertical-last-imcu-row-underflow",
+    "title": "Unfixed vertical unsigned JDIMENSION underflow (last_iMCU_row - 1) aborts valid height <= 8 progressive JPEGs (2.0.90 & 2.1.0)",
+    "description": "CVE-2021-29390 fixed only the horizontal underflow (block_num < last_block_column - 1) in jdcoefct.c:592, leaving the vertical sibling (cinfo->output_iMCU_row < last_iMCU_row - 1) unfixed at lines 478 and 563. Any valid DC-only/partial progressive JPEG with height <= 8 (total_iMCU_rows == 1, last_iMCU_row == 0) underflows to 0xFFFFFFFFU, requests 3x rows from a 1-row virtual barray, and aborts with fatal 'Bogus virtual array access' (JERR_BAD_VIRTUAL_ACCESS).",
+    "root_cause": "Unsigned JDIMENSION subtraction last_iMCU_row - 1 at libjpeg-turbo-2.1.0/jdcoefct.c:478 and 563 wraps to 0xFFFFFFFFU when total_iMCU_rows == 1.",
+    "intended_behavior": "Use overflow-safe addition cinfo->output_iMCU_row + 1 < last_iMCU_row so 1-iMCU-row progressive JPEGs decompress cleanly.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jdinput.c",
+        "line": 134,
+        "scope": "initial_setup",
+        "description": "Sets total_iMCU_rows = 1 for a valid 16x8 progressive JPEG."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/jdcoefct.c",
+        "line": 478,
+        "scope": "decompress_smooth_data",
+        "description": "output_iMCU_row (0) < last_iMCU_row - 1 (0xFFFFFFFFU) evaluates TRUE and sets access_rows = 3 * v_samp_factor."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jmemmgr.c",
+        "line": 913,
+        "scope": "access_virt_barray",
+        "description": "Aborts decompression with fatal JERR_BAD_VIRTUAL_ACCESS ('Bogus virtual array access')."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jdcoefct.c",
+        "line": 478,
+        "description": "Unfixed 'output_iMCU_row < last_iMCU_row - 1'."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jdcoefct.c",
+        "line": 563,
+        "description": "Second unfixed 'output_iMCU_row < last_iMCU_row - 1'."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "data_state",
+        "description": "Valid progressive JPEG with height <= 8 (total_iMCU_rows == 1) and active block smoothing (default in djpeg and libjpeg)."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted producer supplies a valid 16x8 DC-only progressive JPEG causing fatal abort / DoS in libjpeg-turbo 2.1.0.",
+      "payloads": [
+        "Valid 16x8 DC-only progressive JPEG created with cjpeg -sample 1x1 -scans dc_only.scan."
+      ],
+      "instructions": [
+        "Run libjpeg-turbo-2.1.0 djpeg-static on dc16x8.jpg inside locked-down Docker sandbox (see agents/verifier-gcc-asan/artifacts/210_jdcoefct_vertical_gcc.log)."
+      ],
+      "observed_result": "Both default djpeg and djpeg -nosmooth abort with 'Bogus virtual array access' (exit code 1)."
+    },
+    "remediation": {
+      "strategy": "Replace 'cinfo->output_iMCU_row < last_iMCU_row - 1' with 'cinfo->output_iMCU_row + 1 < last_iMCU_row' at jdcoefct.c:478 and 563.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/jdcoefct.c",
+          "fixed_code": "if (cinfo->output_iMCU_row + 1 < last_iMCU_row)"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "high",
+        "reason": "Triggered by any valid <=8px tall DC-only/partial progressive JPEG under default settings."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Fatal error exit (JERR_BAD_VIRTUAL_ACCESS) causing denial of service (default error_exit terminates process)."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Directly reproduced on libjpeg-turbo-2.1.0 (agents/verifier-gcc-asan/artifacts/210_jdcoefct_vertical_gcc.log)."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "libjpeg-turbo-2.1.0/jdhuff.h::HUFF_DECODE_FAST::32bit-bits-left-underflow-negative-shift",
+    "title": "32-bit FILL_BIT_BUFFER_FAST guarantees 16 bits while HUFF_DECODE_FAST consumes 17 bits causing bits_left underflow and negative shift UB (2.0.90 & 2.1.0)",
+    "description": "On 32-bit targets (BIT_BUF_SIZE == 32), FILL_BIT_BUFFER_FAST loads only 16 bits when bits_left == 0, while an invalid 17-bit all-1s sequence in HUFF_DECODE_FAST consumes 17 bits before checking nb > 16, driving bits_left negative (-1) and executing negative shift UB.",
+    "claimed_root_cause": "32-bit FILL_BIT_BUFFER_FAST (jdhuff.c:420-423) supplies 16 bits whereas HUFF_DECODE_FAST (jdhuff.h:226-236) consumes up to 17 bits.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jdhuff.c",
+        "line": 420,
+        "scope": "FILL_BIT_BUFFER_FAST",
+        "description": "Loads 16 bits when bits_left == 0 on 32-bit builds."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jdhuff.h",
+        "line": 166,
+        "scope": "GET_BITS",
+        "description": "Shifts get_buffer right by negative bits_left (-1)."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jdhuff.c",
+        "line": 420,
+        "description": "32-bit path calls GET_BYTE only twice (+16 bits)."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jdhuff.h",
+        "line": 234,
+        "description": "Consumes 9 + 8 = 17 bits before nb > 16 check."
+      }
+    ],
+    "blockers": [
+      "32-bit multilib toolchain (-m32 libc/libgcc) is not installed in the local Docker container."
+    ],
+    "validation_plan": {
+      "local": "Compile libjpeg-turbo-2.1.0 with -m32 -fsanitize=undefined on a 32-bit/multilib Linux host and decompress a baseline JPEG with 512 bytes of 0xFF 0x00."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/jdmarker.c:save_marker:quadratic-append-and-unbounded-alloc",
+    "title": "O(N^2) linked-list append CPU amplification and unbounded alloc_large memory amplification in save_marker() bypassing -maxmemory (2.0.90 & 2.1.0)",
+    "description": "Whenever marker saving is active (default in jpegtran for COM and default in tjTransform for all APPn/COM markers), save_marker() linearly traverses the entire cinfo->marker_list on every marker append (O(N^2) CPU) and allocates via alloc_large() without checking max_memory_to_use. A 160 KB JPEG with 40,000 empty COM markers consumed ~3.9 seconds (56x slower than 5,000 markers) and >10 MB RSS despite -maxmemory 1m.",
+    "root_cause": "jdmarker.c:821-825 lacks a tail pointer for cinfo->marker_list, and alloc_large() (jmemmgr.c:391) never checks cinfo->mem->max_memory_to_use.",
+    "intended_behavior": "Marker appending should be O(1) via a tail pointer and marker allocations should be bounded by max_memory_to_use / marker count limits.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jpegtran.c",
+        "line": 604,
+        "scope": "main",
+        "description": "Default JCOPYOPT_COMMENTS enables save_marker for COM markers (tjTransform enables JCOPYOPT_ALL at turbojpeg.c:1957)."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jdmarker.c",
+        "line": 778,
+        "scope": "save_marker",
+        "description": "Allocates each marker via alloc_large() bypassing max_memory_to_use (~26x heap amplification for 4-byte markers)."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jdmarker.c",
+        "line": 822,
+        "scope": "save_marker",
+        "description": "Linearly scans marker_list from head to tail on every marker (O(N^2) CPU during jpeg_read_header)."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jdmarker.c",
+        "line": 778,
+        "description": "alloc_large() called per marker without max_memory_to_use check."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jdmarker.c",
+        "line": 822,
+        "description": "while (prev->next != NULL) prev = prev->next;"
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "jpegtran (default), tjTransform (default without TJXOPT_COPYNONE), or djpeg -icc processing untrusted JPEGs."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted producer supplies a small 160 KB JPEG containing 40,000 4-byte empty COM markers to jpegtran -maxmemory 1m.",
+      "payloads": [
+        "Synthetic baseline JPEGs with 5,000 (20 KB) and 40,000 (160 KB) empty COM markers (FF FE 00 02)."
+      ],
+      "instructions": [
+        "Benchmark jpegtran-static -maxmemory 1m on 5k vs 40k empty COM markers inside locked-down Docker sandbox (see agents/verifier-resources-210/artifacts/save_marker_quadratic_and_maxmemory.log)."
+      ],
+      "observed_result": "5,000 markers (20 KB): 69.04 ms, 9.5 MB peak RSS. 40,000 markers (160 KB): 3,896.93 ms (56.4x runtime for 8x input = O(N^2)), 10.6 MB peak RSS despite -maxmemory 1m, exit 0."
+    },
+    "remediation": {
+      "strategy": "Store a marker_list tail pointer in my_marker_reader for O(1) append, enforce max_memory_to_use (or a marker count cap) in save_marker(), and clear saved markers on JCOPYOPT_NONE.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/jdmarker.c",
+          "fixed_code": "/* Maintain marker_list_tail in my_marker_reader for O(1) append and enforce max_memory_to_use in save_marker(). */"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "high",
+        "reason": "Active by default in jpegtran and tjTransform on any untrusted JPEG."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Quadratic CPU amplification and ~26x heap memory amplification bypassing -maxmemory."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Quadratic timing curve (69 ms -> 3,897 ms) and >10 MB RSS directly measured (agents/verifier-resources-210/artifacts/save_marker_quadratic_and_maxmemory.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/jmemmgr.c:realize_virt_arrays:maxmemory-long-overflow-and-signext-bypass",
+    "title": "Negative max_memory_to_use sign-extends to ~18.4 EB in jpeg_mem_available() and signed long overflow in realize_virt_arrays()/-maxmemory (2.0.90 & 2.1.0)",
+    "description": "jpeg_mem_available() casts signed long cinfo->mem->max_memory_to_use to unsigned size_t without checking > 0. Any negative max_memory_to_use (via negative -maxmemory/JPEGMEM or signed long overflow of -maxmemory * 1000L) converts to ~18.4 EB (0xfffffffffffffc18), disabling memory quotas. Additionally, realize_virt_arrays() multiplies (long)rows * (long)samplesperrow before widening to size_t (wrapping on 32-bit long LLP64/ILP32).",
+    "root_cause": "Unchecked cast (size_t)cinfo->mem->max_memory_to_use in jmemnobs.c:75 and unchecked signed long multiplications in jmemmgr.c:655,1173 and CLI -maxmemory parsers.",
+    "intended_behavior": "Negative max_memory_to_use must be rejected during parsing and treated as invalid/bounded rather than sign-extended to ~SIZE_MAX.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jmemmgr.c",
+        "line": 1173,
+        "scope": "jinit_memory_mgr",
+        "description": "Parses JPEGMEM (or -maxmemory in cjpeg/djpeg/jpegtran) without rejecting negative values or signed long overflow."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jmemnobs.c",
+        "line": 75,
+        "scope": "jpeg_mem_available",
+        "description": "Casts negative max_memory_to_use (-1000L) to size_t (18446744073709550616), returning ~18.4 EB available memory."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jmemnobs.c",
+        "line": 75,
+        "description": "(size_t)cinfo->mem->max_memory_to_use sign-extends negative long values."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jmemmgr.c",
+        "line": 655,
+        "description": "32-bit signed long multiply on LLP64/ILP32 in realize_virt_arrays()."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Operator sets negative or overflowing -maxmemory / JPEGMEM (e.g., >= 2148m on LLP64/ILP32) or processes large images on LLP64/ILP32."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Misconfigured/overflowing memory quota silently converts to unlimited (~18.4 EB).",
+      "payloads": [
+        "cinfo.mem->max_memory_to_use = -1000L passed to jpeg_mem_available()."
+      ],
+      "instructions": [
+        "Run test_negmem linked against libjpeg-turbo-2.1.0/build-asan/libjpeg.a inside locked-down Docker sandbox (see agents/verifier-resources-210/artifacts/jmemmgr_negative_maxmemory.log)."
+      ],
+      "observed_result": "max_memory_to_use=-1000 -> jpeg_mem_available=18446744073709550616 (0xfffffffffffffc18)."
+    },
+    "remediation": {
+      "strategy": "Reject negative or overflowing values in JPEGMEM/-maxmemory parsers, check max_memory_to_use > 0 in jpeg_mem_available(), and use overflow-checked size_t arithmetic in realize_virt_arrays().",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/jmemnobs.c",
+          "fixed_code": "if (cinfo->mem->max_memory_to_use <= 0) return max_bytes_needed; /* reject < 0 at parse time */"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "low",
+        "reason": "Requires overflowing/negative quota setting or LLP64/ILP32 platform with large headers."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Silent defeat of configured memory quota limits."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Sign-extension to 0xfffffffffffffc18 directly observed (agents/verifier-resources-210/artifacts/jmemmgr_negative_maxmemory.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/jpegtran.c:main:dropinfo-bypasses-resource-limits",
+    "title": "jpegtran -drop secondary input (dropinfo) bypasses -maxscans, -maxmemory, and -strict (2.0.90 & 2.1.0)",
+    "description": "jpegtran initializes a second decompression struct (dropinfo) for -drop +X+Y filename without propagating CLI -maxscans, -maxmemory, or -strict controls, allowing an untrusted drop JPEG to bypass all operator-configured resource and strictness limits.",
+    "root_cause": "libjpeg-turbo-2.1.0/jpegtran.c:586-597 creates dropinfo without copying max_memory_to_use, attaching progress_monitor with max_scans, or setting strict emit_message.",
+    "intended_behavior": "dropinfo must inherit the same -maxscans, -maxmemory, and -strict limits as srcinfo.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jpegtran.c",
+        "line": 219,
+        "scope": "parse_switches",
+        "description": "Parses -maxscans, -maxmemory, -strict, and -drop filename."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/jpegtran.c",
+        "line": 593,
+        "scope": "main",
+        "description": "Creates dropinfo with default unlimited settings."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jpegtran.c",
+        "line": 637,
+        "scope": "main",
+        "description": "jpeg_read_coefficients(&dropinfo) decodes all progressive scans and allocates memory without enforcing CLI quotas."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/jpegtran.c",
+        "line": 586,
+        "description": "dropinfo setup omits max_memory_to_use, progress_monitor, and strict handler."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Operator runs jpegtran -drop with an untrusted drop JPEG while relying on -maxscans/-maxmemory/-strict."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted drop JPEG with >2 progressive scans bypasses -maxscans 2 in jpegtran -drop.",
+      "payloads": [
+        "jpegtran-static -maxscans 2 -drop +0+0 seeds/progressive.jpg -outfile /dev/null seeds_baseline/baseline.jpg"
+      ],
+      "instructions": [
+        "Run jpegtran-static from 2.1.0 plain build with -maxscans 2 on progressive.jpg as primary vs -drop input inside locked-down Docker sandbox (see agents/verifier-clean-nopie/artifacts/jpegtran_drop_nopie.log)."
+      ],
+      "observed_result": "Primary input aborts with 'Scan number 3 exceeds maximum scans (2)' (exit 1); same file passed to -drop completes all 10 scans and exits 0."
+    },
+    "remediation": {
+      "strategy": "Propagate dstinfo.mem->max_memory_to_use, strict emit_message, and start_progress_monitor/max_scans to dropinfo in jpegtran.c:586-597.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/jpegtran.c",
+          "fixed_code": "dropinfo.mem->max_memory_to_use = dstinfo.mem->max_memory_to_use;\nif (strict) jdroperr.emit_message = my_emit_message;\nif (max_scans != 0) { start_progress_monitor((j_common_ptr)&dropinfo, &drop_progress); drop_progress.max_scans = max_scans; }"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "Applies whenever jpegtran -drop processes untrusted overlay JPEGs."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Complete bypass of -maxscans, -maxmemory, and -strict protections."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Directly reproduced on 2.1.0 jpegtran-static (agents/verifier-clean-nopie/artifacts/jpegtran_drop_nopie.log)."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "libjpeg-turbo-2.1.0/rdbmp.c:start_input_bmp:row-width-wrap-zero",
+    "title": "32-bit JDIMENSION wraparound of row_width to 0 during 4-byte padding in 2.1.0 rdbmp.c",
+    "description": "rdbmp.c:583 validates biWidth * 3ULL <= 0xFFFFFFFFULL without leaving headroom for 4-byte alignment padding at line 603. For 24-bit biWidth = 0x55555555, row_width wraps from 0xFFFFFFFF to 0, requesting a 0-byte iobuffer/sarray. Mitigated in default builds by MAX_ALLOC_CHUNK = 1e9 at line 641; exploitable if MAX_ALLOC_CHUNK > 4 GiB.",
+    "claimed_root_cause": "rdbmp.c:583 checks > 0xFFFFFFFFULL instead of > 0xFFFFFFFCULL before 4-byte padding at line 603.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/rdbmp.c",
+        "line": 485,
+        "scope": "start_input_bmp",
+        "description": "Reads biWidth = 0x55555555 (24-bit BMP)."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/rdbmp.c",
+        "line": 603,
+        "scope": "start_input_bmp",
+        "description": "while ((row_width & 3) != 0) row_width++ wraps 0xFFFFFFFF to 0."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/rdbmp.c",
+        "line": 263,
+        "scope": "get_24bit_row",
+        "description": "Reads 4 GiB out-of-bounds from 0-byte iobuffer if MAX_ALLOC_CHUNK > 4 GiB."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/rdbmp.c",
+        "line": 583,
+        "description": "Guard allows biWidth * 3 == 0xFFFFFFFF."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/rdbmp.c",
+        "line": 603,
+        "description": "Padding loop wraps JDIMENSION to 0."
+      }
+    ],
+    "blockers": [
+      "Mitigated under default MAX_ALLOC_CHUNK = 1000000000L (jmemsys.h:62); requires custom 64-bit build with MAX_ALLOC_CHUNK > 4 GiB and >4 GiB RAM (sandbox capped at 1 GiB)."
+    ],
+    "validation_plan": {
+      "local": "Compile libjpeg-turbo-2.1.0 with -DMAX_ALLOC_CHUNK=5000000000L and -fsanitize=unsigned-integer-overflow on a host with >5 GiB RAM and pass a 54-byte 24-bit BMP with biWidth=0x55555555 to tjLoadImage()."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/rdswitch.c:read_text_integer:signed-long-overflow",
+    "title": "Unchecked signed long overflow in rdswitch.c read_text_integer() parsing -scans / -qtables files (2.0.90 & 2.1.0)",
+    "description": "rdswitch.c:67-68 accumulates decimal digits into a signed long (val *= 10; val += ch - '0') without overflow checks, triggering C signed integer overflow UB on numeric tokens exceeding LONG_MAX in -scans or -qtables files.",
+    "root_cause": "Missing overflow check before multiplying signed long val by 10 in rdswitch.c:67.",
+    "intended_behavior": "Reject tokens exceeding LONG_MAX cleanly with a parse error instead of overflowing signed long.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/cjpeg.c",
+        "line": 534,
+        "scope": "parse_switches",
+        "description": "Reads user-supplied -scans file."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/rdswitch.c",
+        "line": 67,
+        "scope": "read_text_integer",
+        "description": "val *= 10 overflows signed long on 20-digit token."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/rdswitch.c",
+        "line": 67,
+        "description": "Unchecked signed long multiplication inside digit loop."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Attacker supplies a -scans or -qtables file to cjpeg or jpegtran."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted scan script containing a 20-digit integer triggers signed integer overflow UB.",
+      "payloads": [
+        "Scan script containing '99999999999999999999: 0 63 0 0;'."
+      ],
+      "instructions": [
+        "Run GCC UBSan cjpeg-static -scans ovf.scan inside locked-down Docker sandbox (see agents/verifier-gcc-asan/artifacts/210_rdswitch_and_rdcolmap_gcc.log)."
+      ],
+      "observed_result": "libjpeg-turbo-2.1.0/rdswitch.c:67:9: runtime error: signed integer overflow: 999999999999999999 * 10 cannot be represented in type 'long int' (exit 1)."
+    },
+    "remediation": {
+      "strategy": "Check val > (LONG_MAX - digit) / 10 before updating val in rdswitch.c:67.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/rdswitch.c",
+          "fixed_code": "if (val > (LONG_MAX - (ch - '0')) / 10) return FALSE;"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "low",
+        "reason": "Requires untrusted -scans or -qtables file input."
+      },
+      "impact": {
+        "score": "low",
+        "reason": "Signed integer overflow UB / UBSan abort; downstream clamping prevents memory corruption."
+      },
+      "overall_severity": "low"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Reproduced under GCC UBSan (agents/verifier-gcc-asan/artifacts/210_rdswitch_and_rdcolmap_gcc.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/transupp.c:do_crop_ext_flat:comp-width-underflow-oob",
+    "title": "Heap buffer over-read in do_crop_ext_flat() and infinite loop in do_crop_ext_reflect() on JPEGs narrower than 1 iMCU (2.0.90 & 2.1.0)",
+    "description": "When extending a valid JPEG narrower than one iMCU (e.g., 4x8 grayscale) via jpegtran -crop 32fx8+0+0 (JCROP_FORCE) or -crop 32rx8+0+0 (JCROP_REFLECT), MCU_cols and comp_width truncate to 0. do_crop_ext_flat() underflows unsigned comp_width - 1 to 0xFFFFFFFF and performs a heap buffer over-read, while do_crop_ext_reflect() enters an infinite loop.",
+    "root_cause": "transupp.c:404 and 485 divide output_width by iMCU width yielding comp_width = 0, without checking comp_width > 0 before indexing src_buffer[offset_y][comp_width - 1][0] (line 453) or looping on src_blk_x = comp_width (line 545).",
+    "intended_behavior": "Crop extension must handle sub-iMCU widths safely (using ceil division or rejecting/zero-extending when comp_width == 0).",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/jpegtran.c",
+        "line": 210,
+        "scope": "parse_switches",
+        "description": "Parses -crop 32fx8+0+0 (flat extend) or -crop 32rx8+0+0 (reflect extend)."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/transupp.c",
+        "line": 404,
+        "scope": "do_crop_ext_flat",
+        "description": "MCU_cols = 4 / 8 = 0, setting comp_width = 0 (identically line 485 in do_crop_ext_reflect)."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/transupp.c",
+        "line": 453,
+        "scope": "do_crop_ext_flat",
+        "description": "Indexes src_buffer[offset_y][comp_width - 1][0] (0xFFFFFFFF), causing immediate heap-buffer-overflow read; line 545 in do_crop_ext_reflect hangs infinitely."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/transupp.c",
+        "line": 453,
+        "description": "Unchecked comp_width - 1 subtraction underflows unsigned JDIMENSION."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/transupp.c",
+        "line": 545,
+        "description": "Outer loop never decrements dst_blk_x when comp_width == 0."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "jpegtran or transupp caller invokes flat (f) or reflect (r) crop extension on a JPEG narrower than one iMCU."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted producer supplies a valid 4x8 grayscale JPEG to a service running jpegtran -crop with flat or reflect extension.",
+      "payloads": [
+        "Valid 4x8 grayscale JPEG processed by jpegtran-static -crop 32fx8+0+0 and -crop 32rx8+0+0."
+      ],
+      "instructions": [
+        "Build jpegtran-static from libjpeg-turbo-2.1.0 with ASan inside locked-down Docker sandbox.",
+        "Run jpegtran-static -crop 32fx8+0+0 and timeout 2 jpegtran-static -crop 32rx8+0+0 on 4x8 JPEG (see agents/verifier-turbojpeg-210/artifacts/210_transupp_crop_ext_flat_oob_and_reflect_hang.log)."
+      ],
+      "observed_result": "Flat extend: AddressSanitizer heap-buffer-overflow READ of size 2 (104 bytes before region) at transupp.c:453:16 in do_crop_ext_flat (exit 1). Reflect extend: infinite loop killed by timeout (exit 124)."
+    },
+    "remediation": {
+      "strategy": "Guard comp_width == 0 in do_crop_ext_flat() and do_crop_ext_reflect() (or fall back to zero-fill when width < 1 iMCU).",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/transupp.c",
+          "fixed_code": "if (comp_width == 0) { /* zero-fill or use width_in_blocks */ }"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "medium",
+        "reason": "Requires crop extension flags (f/r) with a valid small JPEG (< 1 iMCU wide)."
+      },
+      "impact": {
+        "score": "high",
+        "reason": "Out-of-bounds heap read / immediate crash (flat) or infinite CPU hang DoS (reflect)."
+      },
+      "overall_severity": "high"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Both ASan heap-buffer-overflow and timeout infinite loop directly reproduced (agents/verifier-turbojpeg-210/artifacts/210_transupp_crop_ext_flat_oob_and_reflect_hang.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/turbojpeg.c:tjBufSize:int32-mult-overflow",
+    "title": "Signed 32-bit integer multiplication overflow in tjBufSize() and TJBUFSIZE() (2.0.90 & 2.1.0)",
+    "description": "tjBufSize() and TJBUFSIZE() evaluate PAD(width, mcuw) * PAD(height, mcuh) in 32-bit signed int before widening to unsigned long long. Dimensions such as 65536x65536 trigger signed integer overflow UB and wrap the product to 0, returning an undersized 2048 bytes instead of error.",
+    "root_cause": "Left-to-right 32-bit signed int multiplication in libjpeg-turbo-2.1.0/turbojpeg.c:536 and 554.",
+    "intended_behavior": "Cast operands to unsigned long long before multiplying and validate against overflow.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 522,
+        "scope": "tjBufSize",
+        "description": "Caller requests output buffer size for width=65536, height=65536, TJSAMP_444."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 536,
+        "scope": "tjBufSize",
+        "description": "PAD(65536, 8) * PAD(65536, 8) overflows 32-bit signed int before multiplying by (2ULL + chromasf)."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 536,
+        "description": "PAD(width, mcuw) * PAD(height, mcuh) evaluated as 32-bit int."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 554,
+        "description": "Same bug in legacy TJBUFSIZE()."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Caller passes large dimensions (product >= 2^31) to tjBufSize()/TJBUFSIZE() to size a fixed output buffer."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted large image dimensions cause tjBufSize() to overflow and return a tiny buffer size.",
+      "payloads": [
+        "tjBufSize(65536, 65536, TJSAMP_444)"
+      ],
+      "instructions": [
+        "Build libjpeg-turbo-2.1.0 with UBSan inside locked-down Docker sandbox.",
+        "Run t_bufsz harness (see agents/verifier-turbojpeg-210/artifacts/210_tjBufSize_int32_overflow.log)."
+      ],
+      "observed_result": "libjpeg-turbo-2.1.0/turbojpeg.c:536:29: runtime error: signed integer overflow: 65536 * 65536 cannot be represented in type 'int' (exit 1)."
+    },
+    "remediation": {
+      "strategy": "Cast PAD(width, mcuw) and PAD(height, mcuh) to unsigned long long before multiplying in tjBufSize() and TJBUFSIZE(), and check error return -1 in TJFLAG_NOREALLOC callers.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/turbojpeg.c",
+          "fixed_code": "retval = (unsigned long long)PAD(width, mcuw) * (unsigned long long)PAD(height, mcuh) * (2ULL + chromasf) + 2048ULL;"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "low",
+        "reason": "Requires very large dimensions (product > 2^31)."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Signed integer overflow UB and undersized buffer allocation leading to downstream truncation/overflow."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Directly reproduced under UBSan (agents/verifier-turbojpeg-210/artifacts/210_tjBufSize_int32_overflow.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/turbojpeg.c:tjDecompressToYUV2:unscaled-dims-heap-overflow",
+    "title": "Heap buffer overflow in tjDecompressToYUV2() due to using unscaled width/height for YUV strides and plane offsets (2.0.90 & 2.1.0)",
+    "description": "tjDecompressToYUV2() computes scaledw and scaledh from the selected scaling factor but forgets to assign width = scaledw and height = scaledh before calculating YUV plane strides and U/V plane offsets. Proportional scaling calls documented in turbojpeg.h (e.g., width=0, height=50) write decompressed chroma/luma rows far past the end of a properly sized tjBufSizeYUV2(scaledw, pad, scaledh, subsamp) buffer.",
+    "root_cause": "Missing 'width = scaledw; height = scaledh;' after scaling factor selection in tjDecompressToYUV2() (libjpeg-turbo-2.1.0/turbojpeg.c:1825-1834).",
+    "intended_behavior": "Plane strides and offsets in tjDecompressToYUV2() must be derived from scaledw and scaledh, matching tjDecompress2() and tjDecompressToYUVPlanes().",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1795,
+        "scope": "tjDecompressToYUV2",
+        "description": "Caller requests scaled YUV decompression (width=0, height=50) of a 100x100 4:2:0 JPEG into a 4000-byte buffer sized via tjBufSizeYUV2(50, 4, 50, TJSAMP_420)."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1826,
+        "scope": "tjDecompressToYUV2",
+        "description": "Computes scaledw=50, scaledh=50 without updating width (still 100) and height (still 50)."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1846,
+        "scope": "tjDecompressToYUV2",
+        "description": "Computes oversized strides[0]=100 and dstPlanes[1]=dstBuf+5000 (past 4000-byte buffer)."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1776,
+        "scope": "tjDecompressToYUVPlanes",
+        "description": "memcpy writes decompressed plane rows 1000 bytes past the end of the 4000-byte heap buffer."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1826,
+        "description": "scaledw and scaledh computed and discarded without updating width and height."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1834,
+        "description": "tjPlaneWidth/tjPlaneHeight called with unscaled width/height."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Caller uses tjDecompressToYUV2() with proportional scaling (width=0 or height=0) or non-exact scaling dimensions into a buffer sized with tjBufSizeYUV2(scaledw, pad, scaledh, subsamp)."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Untrusted producer supplies a standard 100x100 4:2:0 JPEG to an application using documented proportional scaling in tjDecompressToYUV2().",
+      "payloads": [
+        "Standard 100x100 4:2:0 JPEG decompressed via tjDecompressToYUV2(dh, jbuf, jsz, yuv, 0, 4, 50, 0)."
+      ],
+      "instructions": [
+        "Compile libjpeg-turbo-2.1.0 with GCC -fsanitize=address,undefined -DWITH_SIMD=0 inside locked-down Docker sandbox.",
+        "Run C unit test allocating tjBufSizeYUV2(50, 4, 50, TJSAMP_420) bytes and calling tjDecompressToYUV2(..., 0, 4, 50, 0) (see agents/verifier-gcc-asan/artifacts/210_tjDecompressToYUV2_gcc.log)."
+      ],
+      "observed_result": "AddressSanitizer: heap-buffer-overflow WRITE of size 25 at 0x521000002888 (1000 bytes to the right of 4000-byte region) in tjDecompressToYUVPlanes (turbojpeg.c:1776) called from tjDecompressToYUV2 (turbojpeg.c:1851); exit code 1."
+    },
+    "remediation": {
+      "strategy": "Assign width = scaledw and height = scaledh immediately after selecting the scaling factor in tjDecompressToYUV2().",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/turbojpeg.c",
+          "fixed_code": "width = scaledw;\nheight = scaledh;"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "high",
+        "reason": "Triggered by any standard 4:2:0 JPEG under documented proportional scaling API usage."
+      },
+      "impact": {
+        "score": "high",
+        "reason": "Direct heap buffer overflow write of attacker-decoded image data past the destination buffer."
+      },
+      "overall_severity": "high"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Reproduced under GCC ASan in isolated sandbox (agents/verifier-gcc-asan/artifacts/210_tjDecompressToYUV2_gcc.log)."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "libjpeg-turbo-2.1.0/turbojpeg.c:tjTransform:neg-crop-jdimension-overflow",
+    "title": "Negative crop coordinates in tjTransform() and unchecked jt_read_integer() wraparound bypass JPEG_MAX_DIMENSION on 32-bit long platforms (2.0.90 & 2.1.0)",
+    "description": "tjTransform() copies signed int t[i].r.{x,y,w,h} to unsigned JDIMENSION without rejecting < 0, and transupp.c jt_read_integer() parses JDIMENSION without overflow checks. On 32-bit long platforms (Win64 LLP64 / ILP32), 0xFFFFFFFF casts to (long)-1L, bypassing JPEG_MAX_DIMENSION and allocating 0-width destination barrays before do_crop_ext_zero() writes DCT blocks.",
+    "claimed_root_cause": "Missing < 0 checks in turbojpeg.c:1942-1953, unchecked decimal accumulation in transupp.c:1366, and signed (long) dimension casts in transupp.c:1794 and jcmaster.c:104.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1945,
+        "scope": "tjTransform",
+        "description": "Assigns negative int t[i].r.w = -1 to JDIMENSION 0xFFFFFFFF."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/transupp.c",
+        "line": 1794,
+        "scope": "jtransform_request_workspace",
+        "description": "jdiv_round_up((long)0xFFFFFFFF, ...) evaluates to 0 on 32-bit long platforms."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/transupp.c",
+        "line": 368,
+        "scope": "do_crop_ext_zero",
+        "description": "Copies DCT block rows into 0-width destination barray."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1945,
+        "description": "Checks t[i].r.w != 0 instead of > 0."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/transupp.c",
+        "line": 1366,
+        "description": "jt_read_integer lacks overflow check."
+      }
+    ],
+    "blockers": [
+      "Requires 32-bit long (Windows LLP64 or Linux -m32) with ASan; Linux Docker sandbox lacks -m32 multilib (and 2 GiB cap for skip_input_data), and Windows host lacks CMake and ASan-capable C toolchain."
+    ],
+    "validation_plan": {
+      "local": "Build libjpeg-turbo-2.1.0 on Windows x64 (MSVC ASan) or Linux -m32 (ASan) and test tjTransform() with r={0,0,-1,0} or jpegtran -crop 4294967295x16+0+0."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/turbojpeg.c:tjTransform:oob-read-xformtypes",
+    "title": "Out-of-bounds static array read via unvalidated t[i].op in tjTransform() (2.0.90 & 2.1.0)",
+    "description": "tjTransform() indexes the 8-element static array xformtypes[TJ_NUMXOP] with caller-supplied t[i].op without bounds validation, permitting out-of-bounds reads past xformtypes[] (also reachable from Java TJTransform.op via turbojpeg-jni.c:1152).",
+    "root_cause": "Missing bounds check (t[i].op < 0 || t[i].op >= TJ_NUMXOP) in libjpeg-turbo-2.1.0/turbojpeg.c:1934 (2.0.90 line 1870).",
+    "intended_behavior": "tjTransform() must validate 0 <= t[i].op < TJ_NUMXOP and return -1 on invalid transform opcodes.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1888,
+        "scope": "tjTransform",
+        "description": "Receives tjtransform struct with t[0].op = 8 (TJ_NUMXOP)."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1934,
+        "scope": "tjTransform",
+        "description": "Evaluates xformtypes[t[i].op] out of bounds of static array JXFORM_CODE xformtypes[8]."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 143,
+        "description": "xformtypes has exactly 8 elements."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1934,
+        "description": "Unchecked xformtypes[t[i].op] indexing."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Caller forwards an untrusted or unvalidated transform opcode integer into tjTransform() or Java TJTransform.op."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Lower-trust caller supplies an out-of-range transform op (e.g., 8 or negative) to an API wrapping tjTransform().",
+      "payloads": [
+        "tjTransform() called on testorig.jpg with t[0].op = 8."
+      ],
+      "instructions": [
+        "Build libjpeg-turbo-2.1.0 with GCC -fsanitize=address,undefined inside locked-down Docker sandbox.",
+        "Run t_op harness (see agents/verifier-gcc-asan/artifacts/210_tjTransform_op_gcc.log)."
+      ],
+      "observed_result": "libjpeg-turbo-2.1.0/turbojpeg.c:1934:36: runtime error: index 8 out of bounds for type 'JXFORM_CODE [8]'; exit code 1."
+    },
+    "remediation": {
+      "strategy": "Validate t[i].op < 0 || t[i].op >= TJ_NUMXOP in tjTransform() (and turbojpeg-jni.c) before indexing xformtypes[].",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/turbojpeg.c",
+          "fixed_code": "if (t[i].op < 0 || t[i].op >= TJ_NUMXOP) THROW(\"tjTransform(): Invalid argument\");"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "low",
+        "reason": "Requires untrusted input controlling the transform op parameter."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Out-of-bounds read in static data and potential NULL dereference if opcode maps to JXFORM_DROP."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Reproduced under GCC UBSan (agents/verifier-gcc-asan/artifacts/210_tjTransform_op_gcc.log)."
+    }
+  },
+  {
+    "verdict": "confirmed",
+    "fingerprint": "libjpeg-turbo-2.1.0/turbojpeg.c:yuv-plane-offset-int32-underflow",
+    "title": "Signed 32-bit integer overflow in YUV plane offset computation across 4 TurboJPEG YUV APIs (2.0.90 & 2.1.0)",
+    "description": "tjEncodeYUV3(), tjCompressFromYUV(), tjDecodeYUV(), and tjDecompressToYUV2() compute U/V plane pointers using signed 32-bit multiplication (strides[0] * ph0), overflowing INT_MAX for valid large dimensions or large power-of-2 pad values and underflowing plane pointers before the buffer.",
+    "root_cause": "32-bit signed int multiplication strides[0] * ph0 at libjpeg-turbo-2.1.0/turbojpeg.c:942, 1137, 1604, and 1846 without size_t cast.",
+    "intended_behavior": "Cast strides[0] and strides[1] to size_t before multiplying by ph0/ph1.",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 914,
+        "scope": "tjEncodeYUV3",
+        "description": "Caller invokes tjEncodeYUV3() with 4x4 4:2:0 image and valid power-of-2 pad = 0x40000000."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 942,
+        "scope": "tjEncodeYUV3",
+        "description": "strides[0] * ph0 (1073741824 * 4) overflows signed 32-bit int."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 942,
+        "description": "dstPlanes[1] = dstPlanes[0] + strides[0] * ph0 (signed int)."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/turbojpeg.c",
+        "line": 1846,
+        "description": "Identical pattern in tjDecompressToYUV2() (and lines 1137, 1604)."
+      }
+    ],
+    "conditions": [
+      {
+        "kind": "system_configuration",
+        "description": "Large image dimensions (e.g., 50000x50000) or large power-of-2 pad parameter in TurboJPEG YUV APIs."
+      }
+    ],
+    "execution": {
+      "attacker_perspective": "Large image dimensions or pad parameter cause negative plane pointer arithmetic.",
+      "payloads": [
+        "tjEncodeYUV3(h, rgb, 4, 0, 4, TJPF_RGB, dummy, 0x40000000, TJSAMP_420, 0)"
+      ],
+      "instructions": [
+        "Build libjpeg-turbo-2.1.0 with UBSan inside locked-down Docker sandbox.",
+        "Run t_yuv_ovf harness (see agents/verifier-turbojpeg-210/artifacts/210_yuv_plane_offset_int32_overflow.log)."
+      ],
+      "observed_result": "libjpeg-turbo-2.1.0/turbojpeg.c:942:46: runtime error: signed integer overflow: 1073741824 * 4 cannot be represented in type 'int' (exit 1)."
+    },
+    "remediation": {
+      "strategy": "Cast strides[0] and strides[1] to (size_t) in all four YUV helper functions.",
+      "code_changes": [
+        {
+          "file_name": "libjpeg-turbo-2.1.0/turbojpeg.c",
+          "fixed_code": "dstPlanes[1] = dstPlanes[0] + (size_t)strides[0] * ph0;\ndstPlanes[2] = dstPlanes[1] + (size_t)strides[1] * ph1;"
+        }
+      ]
+    },
+    "severity": {
+      "likelihood": {
+        "score": "low",
+        "reason": "Requires >2 GiB Y plane or very large power-of-2 pad."
+      },
+      "impact": {
+        "score": "medium",
+        "reason": "Signed integer overflow and pointer underflow before heap buffer."
+      },
+      "overall_severity": "medium"
+    },
+    "confidence": {
+      "score": "high",
+      "reason": "Reproduced under UBSan (agents/verifier-turbojpeg-210/artifacts/210_yuv_plane_offset_int32_overflow.log)."
+    }
+  },
+  {
+    "verdict": "needs_validation",
+    "fingerprint": "rdcolmap-ppm-unbounded-sample-12bit-oob",
+    "title": "Unbounded read_pbm_integer in rdcolmap.c allows out-of-range colormap entries causing error_limit OOB read in 12-bit jquant2.c (2.0.90 & 2.1.0)",
+    "description": "rdcolmap.c:158 lacks maxval and overflow checks when reading P3 colormap entries. In 12-bit builds (signed short JSAMPLE), samples outside 0..4095 are stored in cinfo->colormap and can drive pass2_fs_dither() to index error_limit[cur0] out of bounds.",
+    "claimed_root_cause": "Missing maxval/overflow validation in rdcolmap.c:158 and missing [0..MAXJSAMPLE] check in add_map_entry() (rdcolmap.c:67).",
+    "trace": [
+      {
+        "kind": "entrypoint",
+        "file": "libjpeg-turbo-2.1.0/djpeg.c",
+        "line": 343,
+        "scope": "parse_switches",
+        "description": "djpeg -map loads untrusted P3 PPM colormap."
+      },
+      {
+        "kind": "propagation",
+        "file": "libjpeg-turbo-2.1.0/rdcolmap.c",
+        "line": 158,
+        "scope": "read_pbm_integer",
+        "description": "Accepts R/G/B sample 30000 (> 4095) into 12-bit signed short JSAMPLE colormap."
+      },
+      {
+        "kind": "sink",
+        "file": "libjpeg-turbo-2.1.0/jquant2.c",
+        "line": 992,
+        "scope": "pass2_fs_dither",
+        "description": "Out-of-range colormap subtraction causes out-of-bounds read on error_limit[cur0]."
+      }
+    ],
+    "evidence": [
+      {
+        "file": "libjpeg-turbo-2.1.0/rdcolmap.c",
+        "line": 158,
+        "description": "Unchecked read_pbm_integer loop."
+      },
+      {
+        "file": "libjpeg-turbo-2.1.0/jquant2.c",
+        "line": 992,
+        "description": "error_limit spans only [-MAXJSAMPLE..+MAXJSAMPLE]."
+      }
+    ],
+    "blockers": [
+      "Initial 2-color test colormap (30000 and 0) on testorig12.jpg exited 0 (agents/verifier-gcc-asan/artifacts/210_rdswitch_and_rdcolmap_gcc.log) because pixels mapped to the closer entry 0; requires a 1-color colormap containing only 30000 so every pixel selects the out-of-range entry."
+    ],
+    "validation_plan": {
+      "local": "Run 12-bit ASan djpeg -map with a 1-pixel P3 colormap 'P3\\n1 1\\n4095\\n30000 30000 30000\\n' on testorig12.jpg."
+    }
+  }
+]

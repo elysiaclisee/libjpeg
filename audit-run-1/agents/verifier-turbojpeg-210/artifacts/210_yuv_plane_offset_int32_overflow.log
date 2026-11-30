@@ -1,0 +1,4 @@
+=== CHECK 5: 2.1.0 YUV plane offset int32 overflow ===
+/src/libjpeg-turbo-2.1.0/turbojpeg.c:942:46: runtime error: signed integer overflow: 1073741824 * 4 cannot be represented in type 'int'
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /src/libjpeg-turbo-2.1.0/turbojpeg.c:942:46 in 
+EXIT=1

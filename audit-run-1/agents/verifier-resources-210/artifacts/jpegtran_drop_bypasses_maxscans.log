@@ -1,0 +1,6 @@
+=== CHECK 2: jpegtran -maxscans 2 -drop bypass ===
+$ /src/libjpeg-turbo-2.1.0/build-asan/jpegtran-static -maxscans 2 -outfile /dev/null /src/seeds/progressive.jpg
+Scan number 3 exceeds maximum scans (2)
+EXIT_CODE_SRC_PROGRESSIVE=1
+$ /src/libjpeg-turbo-2.1.0/build-asan/jpegtran-static -maxscans 2 -drop +0+0 /src/seeds/progressive.jpg -outfile /dev/null /src/seeds_baseline/baseline.jpg
+EXIT_CODE_DROP_PROGRESSIVE=139

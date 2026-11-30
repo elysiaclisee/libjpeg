@@ -1,0 +1,1381 @@
+[
+  {
+    "canonical_refs": {
+      "surface": "d:/Libjpeg#http-and-auth-surface",
+      "boundary": "d:/Libjpeg#http-and-auth-boundary",
+      "subsystem": "none/http-protocol-and-auth",
+      "attack_class": "WEB-PROTOCOL-AND-AUTH.md#HTTP framing and cache attack classes"
+    },
+    "surface": "HTTP request framing, caching, and authentication protocols",
+    "boundary": "HTTP/auth trust boundary",
+    "subsystem": "none/http-protocol-and-auth",
+    "attack_class": "HTTP framing, cache, and authentication protocols",
+    "starting_paths": [
+      "libjpeg-turbo-2.1.0/CMakeLists.txt"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#HTTP framing and cache attack classes",
+        "reason": "Verified during Phase 1 reconnaissance: zero HTTP server, HTTP parser, reverse proxy, cache, session, JWT, OAuth, or authentication code exists in the repository."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "not_applicable",
+    "agent_id": null,
+    "reviewed_paths": [],
+    "local_checks": [],
+    "result_fingerprints": [],
+    "unresolved": [
+      "Not applicable: repository is a native C/ASM/JNI image codec library with zero HTTP, cache, or authentication protocol surfaces."
+    ],
+    "coverage_id": "d%3A%2FLibjpeg%23http-and-auth-surface::d%3A%2FLibjpeg%23http-and-auth-boundary::none%2Fhttp-protocol-and-auth::WEB-PROTOCOL-AND-AUTH.md%23HTTP%20framing%20and%20cache%20attack%20classes"
+  },
+  {
+    "canonical_refs": {
+      "surface": "libjpeg-turbo-2.0.90/jdmarker.c#read_markers",
+      "boundary": "libjpeg-turbo-2.1.0/jdinput.c#initial_setup",
+      "subsystem": "libjpeg-core/decompressor",
+      "attack_class": "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes"
+    },
+    "surface": "JPEG bitstream markers, Huffman/arithmetic entropy, and coefficient decoding",
+    "boundary": "Untrusted JPEG stream to internal coefficient/sample buffers",
+    "subsystem": "libjpeg-core/decompressor",
+    "attack_class": "Memory safety: bounds, integer, and uninitialized reads",
+    "starting_paths": [
+      "libjpeg-turbo-2.0.90/jdcoefct.c",
+      "libjpeg-turbo-2.1.0/jdcoefct.c",
+      "libjpeg-turbo-2.0.90/jdhuff.h",
+      "libjpeg-turbo-2.1.0/jdhuff.h",
+      "libjpeg-turbo-2.0.90/jdhuff.c",
+      "libjpeg-turbo-2.1.0/jdhuff.c",
+      "libjpeg-turbo-2.0.90/jdphuff.c",
+      "libjpeg-turbo-2.1.0/jdphuff.c",
+      "libjpeg-turbo-2.0.90/jdarith.c",
+      "libjpeg-turbo-2.1.0/jdarith.c",
+      "libjpeg-turbo-2.1.0/jdmarker.c",
+      "libjpeg-turbo-2.1.0/jdicc.c"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+      "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes",
+      "MEMORY-SAFETY-AND-BINARY.md#Universal moves",
+      "MEMORY-SAFETY-AND-BINARY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#HTTP framing and cache attack classes",
+        "reason": "No HTTP server, HTTP parser, cache, or authentication code exists in d:/Libjpeg."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "No user authentication, multi-tenant authorization, or role model exists in the native codec library."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Cryptography and secrets",
+        "reason": "No cryptographic primitives, secrets, or key management exist in libjpeg-turbo."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-decompressor",
+    "reviewed_paths": [
+      "libjpeg-turbo-2.0.90/jdarith.c",
+      "libjpeg-turbo-2.0.90/jdcoefct.c",
+      "libjpeg-turbo-2.0.90/jdhuff.c",
+      "libjpeg-turbo-2.0.90/jdhuff.h",
+      "libjpeg-turbo-2.0.90/jdphuff.c",
+      "libjpeg-turbo-2.1.0/jaricom.c",
+      "libjpeg-turbo-2.1.0/jdarith.c",
+      "libjpeg-turbo-2.1.0/jdatasrc.c",
+      "libjpeg-turbo-2.1.0/jdcoefct.c",
+      "libjpeg-turbo-2.1.0/jdcoefct.h",
+      "libjpeg-turbo-2.1.0/jdhuff.c",
+      "libjpeg-turbo-2.1.0/jdhuff.h",
+      "libjpeg-turbo-2.1.0/jdicc.c",
+      "libjpeg-turbo-2.1.0/jdinput.c",
+      "libjpeg-turbo-2.1.0/jdmarker.c",
+      "libjpeg-turbo-2.1.0/jdphuff.c",
+      "libjpeg-turbo-2.1.0/jmemmgr.c",
+      "libjpeg-turbo-2.1.0/jutils.c"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-decompressor",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/jdcoefct.c",
+          "libjpeg-turbo-2.1.0/jdcoefct.c"
+        ],
+        "invariant": "prev_coef_bits_latch initialized on scan 1 (PDF #2)",
+        "method": "source",
+        "result": "FAILED in 2.0.90, fixed in 2.1.0/jdcoefct.c:409-410",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-decompressor",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/jdphuff.c",
+          "libjpeg-turbo-2.1.0/jdphuff.c",
+          "libjpeg-turbo-2.0.90/jdarith.c",
+          "libjpeg-turbo-2.1.0/jdarith.c",
+          "libjpeg-turbo-2.1.0/jaricom.c"
+        ],
+        "invariant": "prev_coef_bits initialized & SOF9/SOF10 arithmetic FSM safe (PDF #13)",
+        "method": "source",
+        "result": "FAILED in 2.0.90 for prev_coef_bits (fixed 2.1.0); PASSED for SOF9/SOF10 FSM",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-decompressor",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/jdhuff.h",
+          "libjpeg-turbo-2.1.0/jdhuff.h",
+          "libjpeg-turbo-2.0.90/jdhuff.c",
+          "libjpeg-turbo-2.1.0/jdhuff.c",
+          "libjpeg-turbo-2.1.0/jdatasrc.c"
+        ],
+        "invariant": "HUFF_DECODE_FAST bounds and bit-buffer headroom",
+        "method": "source",
+        "result": "FAILED in 2.0.90 (64-bit over-read + size_t underflow, fixed 2.1.0) and FAILED on 32-bit in both versions (bits_left negative shift)",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-decompressor",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/jdcoefct.c",
+          "libjpeg-turbo-2.1.0/jdcoefct.c",
+          "libjpeg-turbo-2.1.0/jdcoefct.h",
+          "libjpeg-turbo-2.1.0/jdinput.c",
+          "libjpeg-turbo-2.1.0/jmemmgr.c",
+          "libjpeg-turbo-2.1.0/jutils.c"
+        ],
+        "invariant": "decompress_smooth_data vertical iMCU row bounds and access_rows",
+        "method": "source",
+        "result": "FAILED in BOTH 2.0.90 and 2.1.0: vertical last_iMCU_row-1 underflow (478,563) and missing access_rows increment for row 1 (498-503)",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-decompressor",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdmarker.c",
+          "libjpeg-turbo-2.1.0/jdicc.c",
+          "libjpeg-turbo-2.1.0/jdinput.c"
+        ],
+        "invariant": "Marker parsers and ICC reassembly memory bounds",
+        "method": "source",
+        "result": "PASSED for memory safety in 2.1.0",
+        "artifact": null
+      },
+      {
+        "agent_id": "verifier-2090-diff",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/jdcoefct.c",
+          "libjpeg-turbo-2.1.0/jdcoefct.c"
+        ],
+        "invariant": "PDF #2 uninit prev_coef_bits_latch Valgrind 2.0.90 vs 2.1.0",
+        "method": "local",
+        "result": "CONFIRMED: 213 errors in 2.0.90 vs 0 in 2.1.0",
+        "artifact": "agents/verifier-2090-diff/artifacts/pdf2_jdcoefct_uninit_valgrind.log"
+      },
+      {
+        "agent_id": "verifier-2090-diff",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/jdhuff.h",
+          "libjpeg-turbo-2.0.90/jdhuff.c"
+        ],
+        "invariant": "2.0.90 HUFF_DECODE_FAST heap over-read ASan",
+        "method": "local",
+        "result": "CONFIRMED: ASan heap-buffer-overflow READ of size 1 at jdhuff.c:689",
+        "artifact": "agents/verifier-2090-diff/artifacts/2090_jdhuff_fast_overread.log"
+      },
+      {
+        "agent_id": "verifier-gcc-asan",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdcoefct.c",
+          "libjpeg-turbo-2.1.0/jmemmgr.c"
+        ],
+        "invariant": "2.1.0 vertical last_iMCU_row-1 underflow abort",
+        "method": "local",
+        "result": "CONFIRMED: Bogus virtual array access on valid 16x8 DC-only progressive JPEG",
+        "artifact": "agents/verifier-gcc-asan/artifacts/210_jdcoefct_vertical_gcc.log"
+      },
+      {
+        "agent_id": "verifier-clean-nopie",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdcoefct.c",
+          "libjpeg-turbo-2.1.0/jmemmgr.c"
+        ],
+        "invariant": "2.1.0 row 1 missing access_rows increment Valgrind",
+        "method": "local",
+        "result": "CONFIRMED: 92 Valgrind uninit errors in decompress_smooth_data",
+        "artifact": "agents/verifier-clean-nopie/artifacts/210_jdcoefct_row1_uninit_nopie.log"
+      }
+    ],
+    "result_fingerprints": [
+      "libjpeg-turbo-2.0.90/jdcoefct.c::smoothing_ok::uninit-prev-coef-bits-latch",
+      "libjpeg-turbo-2.0.90/jdphuff.c+jdarith.c::start_pass::uninit-prev-coef-bits",
+      "libjpeg-turbo-2.0.90/jdhuff.h::HUFF_DECODE_FAST::fast-path-buffer-overread-and-size-underflow",
+      "libjpeg-turbo-2.1.0/jdcoefct.c::decompress_smooth_data::vertical-last-imcu-row-underflow",
+      "libjpeg-turbo-2.1.0/jdcoefct.c::decompress_smooth_data::missing-access-rows-increment-row1-uninit-read",
+      "libjpeg-turbo-2.1.0/jdhuff.h::HUFF_DECODE_FAST::32bit-bits-left-underflow-negative-shift"
+    ],
+    "unresolved": [],
+    "coverage_id": "libjpeg-turbo-2.0.90%2Fjdmarker.c%23read_markers::libjpeg-turbo-2.1.0%2Fjdinput.c%23initial_setup::libjpeg-core%2Fdecompressor::MEMORY-SAFETY-AND-BINARY.md%23Bounds%2C%20integer%2C%20and%20representation%20attack%20classes",
+    "hardening_notes": [
+      "jdcoefct.c:768 signed 32-bit JLONG overflow in smoothing arithmetic on ILP32/LLP64",
+      "jdhuff.c:728 stale partial AC coefficients on decode_mcu_fast marker fallback",
+      "jdmarker.c:338 cur_comp_info indexed by SOF ci rejects out-of-order component IDs"
+    ]
+  },
+  {
+    "canonical_refs": {
+      "surface": "libjpeg-turbo-2.1.0/cdjpeg.c#progress_monitor",
+      "boundary": "libjpeg-turbo-2.1.0/turbojpeg.c#my_progress_monitor",
+      "subsystem": "libjpeg-core/resource-controls",
+      "attack_class": "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Computational amplification attack classes"
+    },
+    "surface": "Progressive scan limits, memory quotas, marker storage, and CPU/RAM amplification paths",
+    "boundary": "Untrusted image inputs to scan/memory/CPU bounds (-maxscans, TJFLAG_LIMITSCANS, -maxmemory)",
+    "subsystem": "libjpeg-core/resource-controls",
+    "attack_class": "Resource exhaustion: computational amplification, unbounded buffering, and quota bypasses",
+    "starting_paths": [
+      "libjpeg-turbo-2.0.90/turbojpeg.c",
+      "libjpeg-turbo-2.1.0/turbojpeg.c",
+      "libjpeg-turbo-2.1.0/cdjpeg.c",
+      "libjpeg-turbo-2.1.0/djpeg.c",
+      "libjpeg-turbo-2.1.0/jpegtran.c",
+      "libjpeg-turbo-2.1.0/jdmarker.c",
+      "libjpeg-turbo-2.1.0/jmemmgr.c",
+      "libjpeg-turbo-2.1.0/jmemnobs.c",
+      "libjpeg-turbo-2.1.0/rdcolmap.c",
+      "libjpeg-turbo-2.1.0/rdbmp.c"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Business logic",
+    "selected_companion_blocks": [
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Core discipline",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Computational amplification attack classes",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Resource accumulation attack classes",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Quota and scheduling attack classes",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Failure and recovery attack classes",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Universal moves",
+      "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#HTTP framing and cache attack classes",
+        "reason": "No HTTP server, HTTP parser, cache, or authentication code exists in d:/Libjpeg."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "No user authentication, multi-tenant authorization, or role model exists in the native codec library."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Cryptography and secrets",
+        "reason": "No cryptographic primitives, secrets, or key management exist in libjpeg-turbo."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-resources",
+    "reviewed_paths": [
+      "libjpeg-turbo-2.0.90/cdjpeg.c",
+      "libjpeg-turbo-2.0.90/cjpeg.c",
+      "libjpeg-turbo-2.0.90/djpeg.c",
+      "libjpeg-turbo-2.0.90/jpegtran.c",
+      "libjpeg-turbo-2.0.90/rdbmp.c",
+      "libjpeg-turbo-2.0.90/turbojpeg.c",
+      "libjpeg-turbo-2.1.0/cdjpeg.c",
+      "libjpeg-turbo-2.1.0/cjpeg.c",
+      "libjpeg-turbo-2.1.0/djpeg.c",
+      "libjpeg-turbo-2.1.0/jdapistd.c",
+      "libjpeg-turbo-2.1.0/jdicc.c",
+      "libjpeg-turbo-2.1.0/jdmarker.c",
+      "libjpeg-turbo-2.1.0/jdtrans.c",
+      "libjpeg-turbo-2.1.0/jmemmgr.c",
+      "libjpeg-turbo-2.1.0/jmemnobs.c",
+      "libjpeg-turbo-2.1.0/jpegtran.c",
+      "libjpeg-turbo-2.1.0/rdbmp.c",
+      "libjpeg-turbo-2.1.0/rdcolmap.c",
+      "libjpeg-turbo-2.1.0/transupp.c",
+      "libjpeg-turbo-2.1.0/transupp.h",
+      "libjpeg-turbo-2.1.0/turbojpeg.c",
+      "libjpeg-turbo-2.1.0/turbojpeg.h",
+      "libjpeg-turbo-2.1.0/wrbmp.c"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-resources",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/turbojpeg.c",
+          "libjpeg-turbo-2.1.0/turbojpeg.c",
+          "libjpeg-turbo-2.1.0/turbojpeg.h",
+          "libjpeg-turbo-2.1.0/jdapistd.c",
+          "libjpeg-turbo-2.1.0/jdtrans.c"
+        ],
+        "invariant": "PDF #6 TurboJPEG progressive scan limit",
+        "method": "source",
+        "result": "FAILED in 2.0.90 (absent); opt-in TJFLAG_LIMITSCANS (500) added in 2.1.0",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-resources",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/cdjpeg.c",
+          "libjpeg-turbo-2.1.0/cdjpeg.c",
+          "libjpeg-turbo-2.0.90/djpeg.c",
+          "libjpeg-turbo-2.1.0/djpeg.c",
+          "libjpeg-turbo-2.0.90/jpegtran.c",
+          "libjpeg-turbo-2.1.0/jpegtran.c",
+          "libjpeg-turbo-2.1.0/transupp.c",
+          "libjpeg-turbo-2.1.0/transupp.h"
+        ],
+        "invariant": "CLI -maxscans/-maxmemory/-strict enforcement under -verbose/-debug and -drop",
+        "method": "source",
+        "result": "FAILED in both versions: cdjpeg.c:67 trace_level!=0 disables -maxscans; jpegtran.c:586-597 dropinfo omits all CLI limits",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-resources",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdmarker.c",
+          "libjpeg-turbo-2.1.0/jmemmgr.c",
+          "libjpeg-turbo-2.1.0/jmemnobs.c",
+          "libjpeg-turbo-2.0.90/cjpeg.c",
+          "libjpeg-turbo-2.1.0/cjpeg.c",
+          "libjpeg-turbo-2.1.0/wrbmp.c",
+          "libjpeg-turbo-2.0.90/rdbmp.c",
+          "libjpeg-turbo-2.1.0/rdbmp.c",
+          "libjpeg-turbo-2.1.0/rdcolmap.c",
+          "libjpeg-turbo-2.1.0/jdicc.c"
+        ],
+        "invariant": "Marker storage complexity & max_memory_to_use quota accounting",
+        "method": "source",
+        "result": "FAILED in both versions: save_marker O(N^2) append + unaccounted alloc_large; realize_virt_arrays & -maxmemory/JPEGMEM long overflow/sign-ext bypass; djpeg -memsrc unbounded realloc",
+        "artifact": null
+      },
+      {
+        "agent_id": "verifier-resources-210",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/cdjpeg.c",
+          "libjpeg-turbo-2.1.0/djpeg.c"
+        ],
+        "invariant": "2.1.0 -verbose disables -maxscans",
+        "method": "local",
+        "result": "CONFIRMED: -maxscans 2 aborts (exit 1), -maxscans 2 -verbose decodes all 10 scans (exit 0)",
+        "artifact": "agents/verifier-resources-210/artifacts/cdjpeg_verbose_bypasses_maxscans.log"
+      },
+      {
+        "agent_id": "verifier-clean-nopie",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jpegtran.c"
+        ],
+        "invariant": "2.1.0 jpegtran -drop bypasses -maxscans",
+        "method": "local",
+        "result": "CONFIRMED: primary aborts (exit 1), -drop completes all 10 scans (exit 0)",
+        "artifact": "agents/verifier-clean-nopie/artifacts/jpegtran_drop_nopie.log"
+      },
+      {
+        "agent_id": "verifier-resources-210",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdmarker.c",
+          "libjpeg-turbo-2.1.0/jmemmgr.c"
+        ],
+        "invariant": "2.1.0 save_marker O(N^2) append & maxmemory bypass",
+        "method": "local",
+        "result": "CONFIRMED: 40k markers (160KB) took 3897ms (56x slower than 5k) and 10.6MB RSS despite -maxmemory 1m",
+        "artifact": "agents/verifier-resources-210/artifacts/save_marker_quadratic_and_maxmemory.log"
+      },
+      {
+        "agent_id": "verifier-resources-210",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/djpeg.c"
+        ],
+        "invariant": "2.1.0 djpeg -memsrc bypasses -maxmemory",
+        "method": "local",
+        "result": "CONFIRMED: 8.39MB input exited 0 with 319MB peak RSS under ASan despite -maxmemory 1m",
+        "artifact": "agents/verifier-resources-210/artifacts/djpeg_memsrc_bypasses_maxmemory.log"
+      },
+      {
+        "agent_id": "verifier-resources-210",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/turbojpeg.c",
+          "libjpeg-turbo-2.1.0/turbojpeg.c"
+        ],
+        "invariant": "PDF #6 TJFLAG_LIMITSCANS 2.0.90 vs 2.1.0",
+        "method": "local",
+        "result": "CONFIRMED: 2.0.90 lacks TJFLAG_LIMITSCANS; 2.1.0 aborts at >500 scans",
+        "artifact": "agents/verifier-resources-210/artifacts/pdf6_tjflag_limitscans_2090_vs_210.log"
+      },
+      {
+        "agent_id": "verifier-resources-210",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jmemnobs.c",
+          "libjpeg-turbo-2.1.0/jmemmgr.c"
+        ],
+        "invariant": "2.1.0 negative max_memory_to_use sign-extension",
+        "method": "local",
+        "result": "CONFIRMED: -1000L sign-extends to 18446744073709550616 (0xfffffffffffffc18)",
+        "artifact": "agents/verifier-resources-210/artifacts/jmemmgr_negative_maxmemory.log"
+      }
+    ],
+    "result_fingerprints": [
+      "libjpeg-turbo-2.1.0/cdjpeg.c:start_progress_monitor:trace-level-disables-maxscans",
+      "libjpeg-turbo-2.1.0/jpegtran.c:main:dropinfo-bypasses-resource-limits",
+      "libjpeg-turbo-2.1.0/jdmarker.c:save_marker:quadratic-append-and-unbounded-alloc",
+      "libjpeg-turbo-2.0.90/turbojpeg.c:tjDecompress2:missing-progressive-scan-limit",
+      "libjpeg-turbo-2.1.0/jmemmgr.c:realize_virt_arrays:maxmemory-long-overflow-and-signext-bypass",
+      "libjpeg-turbo-2.1.0/djpeg.c:main:memsrc-unbounded-realloc-and-overflow"
+    ],
+    "unresolved": [],
+    "coverage_id": "libjpeg-turbo-2.1.0%2Fcdjpeg.c%23progress_monitor::libjpeg-turbo-2.1.0%2Fturbojpeg.c%23my_progress_monitor::libjpeg-core%2Fresource-controls::RESOURCE-EXHAUSTION-AND-AVAILABILITY.md%23Computational%20amplification%20attack%20classes",
+    "hardening_notes": [
+      "turbojpeg.c:1306 dangling stack pointer left in dinfo->progress after TJFLAG_LIMITSCANS",
+      "cdjpeg.c:36 signed cast of JDIMENSION max_scans & uninit progress fields when trace_level!=0",
+      "rdcolmap.c:194 O(w*h*256) linear colormap scan; rdbmp.c:555 byte-by-byte bPad skip; jdicc.c:147 unaccounted malloc"
+    ]
+  },
+  {
+    "canonical_refs": {
+      "surface": "libjpeg-turbo-2.1.0/cjpeg.c#main",
+      "boundary": "libjpeg-turbo-2.1.0/rdbmp.c#start_input_bmp",
+      "subsystem": "libjpeg-core/image-readers-and-encoder",
+      "attack_class": "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes"
+    },
+    "surface": "cjpeg CLI, BMP/PPM/TGA/GIF readers, scan scripts, and SSE2 progressive encoder",
+    "boundary": "Untrusted raw image headers/scan scripts to reader & encoder buffers",
+    "subsystem": "libjpeg-core/image-readers-and-encoder",
+    "attack_class": "Memory safety: bounds, integer, and SIMD encoder correctness",
+    "starting_paths": [
+      "libjpeg-turbo-2.0.90/rdbmp.c",
+      "libjpeg-turbo-2.1.0/rdbmp.c",
+      "libjpeg-turbo-2.0.90/rdppm.c",
+      "libjpeg-turbo-2.1.0/rdppm.c",
+      "libjpeg-turbo-2.1.0/rdtarga.c",
+      "libjpeg-turbo-2.1.0/rdswitch.c",
+      "libjpeg-turbo-2.0.90/cjpeg.c",
+      "libjpeg-turbo-2.1.0/cjpeg.c",
+      "libjpeg-turbo-2.0.90/simd/x86_64/jcphuff-sse2.asm",
+      "libjpeg-turbo-2.1.0/simd/x86_64/jcphuff-sse2.asm"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+      "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes",
+      "MEMORY-SAFETY-AND-BINARY.md#Universal moves",
+      "MEMORY-SAFETY-AND-BINARY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#HTTP framing and cache attack classes",
+        "reason": "No HTTP server, HTTP parser, cache, or authentication code exists in d:/Libjpeg."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "No user authentication, multi-tenant authorization, or role model exists in the native codec library."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Cryptography and secrets",
+        "reason": "No cryptographic primitives, secrets, or key management exist in libjpeg-turbo."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-readers-enc",
+    "reviewed_paths": [
+      "libjpeg-turbo-2.0.90/cjpeg.c",
+      "libjpeg-turbo-2.0.90/jchuff.c",
+      "libjpeg-turbo-2.0.90/jcphuff.c",
+      "libjpeg-turbo-2.0.90/rdbmp.c",
+      "libjpeg-turbo-2.0.90/rdgif.c",
+      "libjpeg-turbo-2.0.90/rdppm.c",
+      "libjpeg-turbo-2.0.90/rdswitch.c",
+      "libjpeg-turbo-2.0.90/rdtarga.c",
+      "libjpeg-turbo-2.0.90/simd/i386/jcphuff-sse2.asm",
+      "libjpeg-turbo-2.0.90/simd/x86_64/jcphuff-sse2.asm",
+      "libjpeg-turbo-2.1.0/cjpeg.c",
+      "libjpeg-turbo-2.1.0/jchuff.c",
+      "libjpeg-turbo-2.1.0/jcmaster.c",
+      "libjpeg-turbo-2.1.0/jcparam.c",
+      "libjpeg-turbo-2.1.0/jcphuff.c",
+      "libjpeg-turbo-2.1.0/jmemmgr.c",
+      "libjpeg-turbo-2.1.0/rdbmp.c",
+      "libjpeg-turbo-2.1.0/rdgif.c",
+      "libjpeg-turbo-2.1.0/rdppm.c",
+      "libjpeg-turbo-2.1.0/rdswitch.c",
+      "libjpeg-turbo-2.1.0/rdtarga.c",
+      "libjpeg-turbo-2.1.0/simd/i386/jcphuff-sse2.asm",
+      "libjpeg-turbo-2.1.0/simd/x86_64/jcphuff-sse2.asm",
+      "libjpeg-turbo-2.1.0/testimages/test.scan"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-readers-enc",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/simd/x86_64/jcphuff-sse2.asm",
+          "libjpeg-turbo-2.1.0/simd/x86_64/jcphuff-sse2.asm",
+          "libjpeg-turbo-2.0.90/simd/i386/jcphuff-sse2.asm",
+          "libjpeg-turbo-2.1.0/simd/i386/jcphuff-sse2.asm",
+          "libjpeg-turbo-2.0.90/jcphuff.c",
+          "libjpeg-turbo-2.1.0/jcphuff.c",
+          "libjpeg-turbo-2.1.0/testimages/test.scan",
+          "libjpeg-turbo-2.1.0/jcmaster.c"
+        ],
+        "invariant": "PDF #5: SSE2 progressive AC refinement prepare alignment & Huffman symbol bounds",
+        "method": "source",
+        "result": "FAILED in 2.0.90 (fixed 2.1.0): missing test LEN,15 causes heap OOB write in count_ptrs[tbl][symbol]++ and OOB read in ehufco/ehufsi",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-readers-enc",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/rdbmp.c",
+          "libjpeg-turbo-2.1.0/rdbmp.c",
+          "libjpeg-turbo-2.1.0/jmemmgr.c"
+        ],
+        "invariant": "PDF #14 & residual BMP header arithmetic safety",
+        "method": "source",
+        "result": "FAILED in 2.0.90 (signed int overflow biWidth*3/4 & bPad wrap); NEW wraparound in 2.1.0 rdbmp.c:603 (row_width 0xFFFFFFFF->0, mitigated under default MAX_ALLOC_CHUNK); biHeight=INT_MIN already rejected in 2.0.90",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-readers-enc",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/rdppm.c",
+          "libjpeg-turbo-2.1.0/rdppm.c",
+          "libjpeg-turbo-2.0.90/jchuff.c",
+          "libjpeg-turbo-2.1.0/jchuff.c"
+        ],
+        "invariant": "PPM rescale and Huffman derived table initialization",
+        "method": "source",
+        "result": "FAILED in 2.0.90 (fixed 2.1.0): uninit source->rescale[maxval+1..255] heap read in rdppm.c and uninit dtbl->ehufco read in jchuff.c",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-readers-enc",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/rdtarga.c",
+          "libjpeg-turbo-2.1.0/rdtarga.c",
+          "libjpeg-turbo-2.0.90/rdgif.c",
+          "libjpeg-turbo-2.1.0/rdgif.c",
+          "libjpeg-turbo-2.0.90/rdswitch.c",
+          "libjpeg-turbo-2.1.0/rdswitch.c",
+          "libjpeg-turbo-2.0.90/cjpeg.c",
+          "libjpeg-turbo-2.1.0/cjpeg.c",
+          "libjpeg-turbo-2.1.0/jcparam.c"
+        ],
+        "invariant": "Targa, GIF LZW, and CLI switch parser integer/bounds safety",
+        "method": "source",
+        "result": "rdtarga & rdgif LZW passed in 2.1.0; rdswitch.c:67 read_text_integer signed long overflow in both versions",
+        "artifact": null
+      },
+      {
+        "agent_id": "verifier-2090-diff",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/rdbmp.c",
+          "libjpeg-turbo-2.0.90/rdppm.c",
+          "libjpeg-turbo-2.1.0/rdppm.c"
+        ],
+        "invariant": "PDF #14 rdbmp UBSan & rdppm Valgrind 2.0.90 vs 2.1.0",
+        "method": "local",
+        "result": "CONFIRMED: rdbmp signed int overflow at 578/634; rdppm 16 Valgrind uninit errors in 2.0.90 vs 0 in 2.1.0",
+        "artifact": "agents/verifier-2090-diff/artifacts/pdf14_rdbmp_ubsan_and_rdppm_valgrind.log"
+      },
+      {
+        "agent_id": "verifier-gcc-asan",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/rdswitch.c"
+        ],
+        "invariant": "2.1.0 rdswitch signed long overflow UBSan",
+        "method": "local",
+        "result": "CONFIRMED: signed integer overflow at rdswitch.c:67",
+        "artifact": "agents/verifier-gcc-asan/artifacts/210_rdswitch_and_rdcolmap_gcc.log"
+      }
+    ],
+    "result_fingerprints": [
+      "libjpeg-turbo-2.0.90/simd/x86_64/jcphuff-sse2.asm:jsimd_encode_mcu_AC_refine_prepare_sse2:oob-symbol-index",
+      "libjpeg-turbo-2.1.0/rdbmp.c:start_input_bmp:row-width-wrap-zero",
+      "libjpeg-turbo-2.0.90/rdbmp.c:start_input_bmp:signed-int-overflow-and-bpad-wrap",
+      "libjpeg-turbo-2.0.90/rdppm.c:start_input_ppm:uninit-rescale-heap-disclosure",
+      "libjpeg-turbo-2.0.90/jchuff.c:jpeg_make_c_derived_tbl:uninit-ehufco-read",
+      "libjpeg-turbo-2.1.0/rdswitch.c:read_text_integer:signed-long-overflow"
+    ],
+    "unresolved": [],
+    "coverage_id": "libjpeg-turbo-2.1.0%2Fcjpeg.c%23main::libjpeg-turbo-2.1.0%2Frdbmp.c%23start_input_bmp::libjpeg-core%2Fimage-readers-and-encoder::MEMORY-SAFETY-AND-BINARY.md%23Bounds%2C%20integer%2C%20and%20representation%20attack%20classes",
+    "hardening_notes": [
+      "2.1.0/rdppm.c:111 single-digit maxval<9 bypass regression (safe due to 256B zeroed rescale)",
+      "cjpeg.c:723 64-to-32 bit icc_len truncation & >255 APP2 marker overflow",
+      "rdgif.c:248 indeterminate code_buf tail byte read (masked off before return)"
+    ]
+  },
+  {
+    "canonical_refs": {
+      "surface": "libjpeg-turbo-2.1.0/djpeg.c#main",
+      "boundary": "libjpeg-turbo-2.1.0/jdapistd.c#jpeg_crop_scanline",
+      "subsystem": "libjpeg-core/partial-decompress-and-djpeg",
+      "attack_class": "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes"
+    },
+    "surface": "djpeg CLI, partial decompression (crop/skip), colormaps, and output writers",
+    "boundary": "Untrusted JPEG/colormap/CLI crop-skip parameters to scanline & output buffers",
+    "subsystem": "libjpeg-core/partial-decompress-and-djpeg",
+    "attack_class": "Memory safety: bounds, integer, and representation",
+    "starting_paths": [
+      "libjpeg-turbo-2.1.0/djpeg.c",
+      "libjpeg-turbo-2.1.0/jdapistd.c",
+      "libjpeg-turbo-2.1.0/rdcolmap.c",
+      "libjpeg-turbo-2.1.0/jquant2.c",
+      "libjpeg-turbo-2.1.0/wrbmp.c",
+      "libjpeg-turbo-2.1.0/wrgif.c",
+      "libjpeg-turbo-2.1.0/wrppm.c"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+      "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes",
+      "MEMORY-SAFETY-AND-BINARY.md#Universal moves",
+      "MEMORY-SAFETY-AND-BINARY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#HTTP framing and cache attack classes",
+        "reason": "No HTTP server, HTTP parser, cache, or authentication code exists in d:/Libjpeg."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "No user authentication, multi-tenant authorization, or role model exists in the native codec library."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Cryptography and secrets",
+        "reason": "No cryptographic primitives, secrets, or key management exist in libjpeg-turbo."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-partial-djpeg",
+    "reviewed_paths": [
+      "libjpeg-turbo-2.0.90/djpeg.c",
+      "libjpeg-turbo-2.0.90/jdapistd.c",
+      "libjpeg-turbo-2.0.90/jquant1.c",
+      "libjpeg-turbo-2.0.90/jquant2.c",
+      "libjpeg-turbo-2.0.90/rdcolmap.c",
+      "libjpeg-turbo-2.1.0/djpeg.c",
+      "libjpeg-turbo-2.1.0/jdapistd.c",
+      "libjpeg-turbo-2.1.0/jdcoefct.c",
+      "libjpeg-turbo-2.1.0/jdmaster.c",
+      "libjpeg-turbo-2.1.0/jdmerge.c",
+      "libjpeg-turbo-2.1.0/jdmerge.h",
+      "libjpeg-turbo-2.1.0/jdsample.c",
+      "libjpeg-turbo-2.1.0/jdsample.h",
+      "libjpeg-turbo-2.1.0/jmemmgr.c",
+      "libjpeg-turbo-2.1.0/jquant1.c",
+      "libjpeg-turbo-2.1.0/jquant2.c",
+      "libjpeg-turbo-2.1.0/rdcolmap.c",
+      "libjpeg-turbo-2.1.0/wrbmp.c",
+      "libjpeg-turbo-2.1.0/wrgif.c",
+      "libjpeg-turbo-2.1.0/wrppm.c",
+      "libjpeg-turbo-2.1.0/wrtarga.c"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-partial-djpeg",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/djpeg.c",
+          "libjpeg-turbo-2.1.0/djpeg.c",
+          "libjpeg-turbo-2.0.90/jdapistd.c",
+          "libjpeg-turbo-2.1.0/jdapistd.c",
+          "libjpeg-turbo-2.0.90/jquant1.c",
+          "libjpeg-turbo-2.1.0/jquant1.c",
+          "libjpeg-turbo-2.0.90/jquant2.c",
+          "libjpeg-turbo-2.1.0/jquant2.c",
+          "libjpeg-turbo-2.1.0/jdmaster.c",
+          "libjpeg-turbo-2.1.0/jdsample.c",
+          "libjpeg-turbo-2.1.0/jdsample.h",
+          "libjpeg-turbo-2.1.0/jdmerge.c",
+          "libjpeg-turbo-2.1.0/jdmerge.h"
+        ],
+        "invariant": "PDF #9/#11 version diff & merged upsample crop safety",
+        "method": "source",
+        "result": "2.0.90 and 2.1.0 identical; found 2 real OOB bugs in BOTH versions: jinit_upsampler type confusion on merged_upsampler and stale out_row_width in merged_2v_upsample",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-partial-djpeg",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/djpeg.c",
+          "libjpeg-turbo-2.1.0/jdapistd.c",
+          "libjpeg-turbo-2.1.0/jdcoefct.c",
+          "libjpeg-turbo-2.1.0/jmemmgr.c",
+          "libjpeg-turbo-2.1.0/wrppm.c",
+          "libjpeg-turbo-2.1.0/wrtarga.c",
+          "libjpeg-turbo-2.1.0/wrgif.c"
+        ],
+        "invariant": "32-bit unsigned JDIMENSION wraparound in crop and skip",
+        "method": "source",
+        "result": "FAILED in BOTH versions: crop wraparound at djpeg.c:762/jdapistd.c:170 and skip+access_virt_barray wraparound at jdapistd.c:421/jmemmgr.c:909",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-partial-djpeg",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/rdcolmap.c",
+          "libjpeg-turbo-2.1.0/rdcolmap.c",
+          "libjpeg-turbo-2.1.0/jquant2.c",
+          "libjpeg-turbo-2.1.0/wrbmp.c"
+        ],
+        "invariant": "rdcolmap integer parsing & output writer sizing",
+        "method": "source",
+        "result": "FAILED in 12-bit builds for rdcolmap.c unbounded P3 samples -> jquant2.c error_limit OOB; writers safe under non-wrapped dims",
+        "artifact": null
+      },
+      {
+        "agent_id": "verifier-core-210",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdmerge.c",
+          "libjpeg-turbo-2.1.0/jdapistd.c"
+        ],
+        "invariant": "2.1.0 merged_2v_upsample stale out_row_width heap overflow",
+        "method": "local",
+        "result": "CONFIRMED: ASan heap-buffer-overflow WRITE of size 681 into 48B buffer",
+        "artifact": "agents/verifier-core-210/artifacts/210_jdmerge_crop_stale_width_oob.log"
+      },
+      {
+        "agent_id": "verifier-gcc-asan",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/djpeg.c",
+          "libjpeg-turbo-2.1.0/jdapistd.c",
+          "libjpeg-turbo-2.1.0/jdsample.c"
+        ],
+        "invariant": "2.1.0 crop u32 wraparound heap overflow",
+        "method": "local",
+        "result": "CONFIRMED: ASan heap-buffer-overflow WRITE in h2v2_fancy_upsample (jdsample.c:395)",
+        "artifact": "agents/verifier-gcc-asan/artifacts/210_crop_u32_wrap_gcc.log"
+      },
+      {
+        "agent_id": "verifier-gcc-asan",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdapistd.c",
+          "libjpeg-turbo-2.1.0/jdsample.c",
+          "libjpeg-turbo-2.1.0/jdmerge.h"
+        ],
+        "invariant": "2.1.0 merged upsampler type confusion corruption",
+        "method": "local",
+        "result": "CONFIRMED: 36 bytes corrupted past offset 88 in JPOOL_IMAGE slab",
+        "artifact": "agents/verifier-gcc-asan/artifacts/210_typeconf_gcc.log"
+      },
+      {
+        "agent_id": "verifier-gcc-asan",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdapistd.c"
+        ],
+        "invariant": "2.1.0 jpeg_skip_scanlines u32 wraparound",
+        "method": "local",
+        "result": "CONFIRMED: bypassed end-of-image clamp and hung to timeout (exit 124)",
+        "artifact": "agents/verifier-gcc-asan/artifacts/210_skip_u32_wrap_gcc.log"
+      }
+    ],
+    "result_fingerprints": [
+      "jdapistd-crop-scanline-u32-wraparound-oob",
+      "jdapistd-skip-scanlines-u32-wraparound-barray-oob",
+      "jdapistd-crop-merged-upsample-type-confusion-oob",
+      "jdmerge-crop-stale-out-row-width-oob",
+      "rdcolmap-ppm-unbounded-sample-12bit-oob"
+    ],
+    "unresolved": [],
+    "coverage_id": "libjpeg-turbo-2.1.0%2Fdjpeg.c%23main::libjpeg-turbo-2.1.0%2Fjdapistd.c%23jpeg_crop_scanline::libjpeg-core%2Fpartial-decompress-and-djpeg::MEMORY-SAFETY-AND-BINARY.md%23Bounds%2C%20integer%2C%20and%20representation%20attack%20classes",
+    "hardening_notes": [
+      "djpeg.c:763 unsigned wraparound in crop_y + crop_height check",
+      "wrbmp.c:256 signed 32-bit long bfSize overflow & 16-bit header truncation in BMP OS/2, GIF, Targa",
+      "wrbmp.c:124 JCS_EXT_BGR copies up to 3 uninitialized padding bytes",
+      "wrbmp.c:449 djpeg -bmp -skip triggers JERR_BAD_VIRTUAL_ACCESS",
+      "jdapistd.c:154 jpeg_crop_scanline does not reject 2-pass quantization"
+    ]
+  },
+  {
+    "canonical_refs": {
+      "surface": "libjpeg-turbo-2.1.0/jdatadst.c#empty_mem_output_buffer",
+      "boundary": "libjpeg-turbo-2.1.0/jctrans.c#jpeg_write_coefficients",
+      "subsystem": "libjpeg-core/compressor-output-and-memdest",
+      "attack_class": "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes"
+    },
+    "surface": "Standard libjpeg compression output pipeline, memory destination, arithmetic encoder, and transcode writer",
+    "boundary": "Compression parameters, raw samples, and coefficient arrays to jpeg_mem_dest, markers, and entropy output",
+    "subsystem": "libjpeg-core/compressor-output-and-memdest",
+    "attack_class": "Memory safety: bounds, integer overflow, and parallel memory-destination handling",
+    "starting_paths": [
+      "libjpeg-turbo-2.1.0/jdatadst.c",
+      "libjpeg-turbo-2.1.0/jcarith.c",
+      "libjpeg-turbo-2.1.0/jccoefct.c",
+      "libjpeg-turbo-2.1.0/jccolor.c",
+      "libjpeg-turbo-2.1.0/jcmarker.c",
+      "libjpeg-turbo-2.1.0/jcicc.c",
+      "libjpeg-turbo-2.1.0/jctrans.c",
+      "libjpeg-turbo-2.1.0/simd/x86_64/jchuff-sse2.asm"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+      "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes",
+      "MEMORY-SAFETY-AND-BINARY.md#Universal moves",
+      "MEMORY-SAFETY-AND-BINARY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#HTTP framing and cache attack classes",
+        "reason": "No HTTP server, HTTP parser, cache, or authentication code exists in d:/Libjpeg."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "No user authentication, multi-tenant authorization, or role model exists in the native codec library."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Cryptography and secrets",
+        "reason": "No cryptographic primitives, secrets, or key management exist in libjpeg-turbo."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 2,
+    "status": "candidate",
+    "agent_id": "hunter-comp-output",
+    "reviewed_paths": [
+      "libjpeg-turbo-2.0.90/jdatadst.c",
+      "libjpeg-turbo-2.0.90/jdatasrc.c",
+      "libjpeg-turbo-2.1.0/jcarith.c",
+      "libjpeg-turbo-2.1.0/jccoefct.c",
+      "libjpeg-turbo-2.1.0/jccolext.c",
+      "libjpeg-turbo-2.1.0/jccolor.c",
+      "libjpeg-turbo-2.1.0/jcicc.c",
+      "libjpeg-turbo-2.1.0/jcmarker.c",
+      "libjpeg-turbo-2.1.0/jctrans.c",
+      "libjpeg-turbo-2.1.0/jdatadst-tj.c",
+      "libjpeg-turbo-2.1.0/jdatadst.c",
+      "libjpeg-turbo-2.1.0/jdatasrc-tj.c",
+      "libjpeg-turbo-2.1.0/jdatasrc.c",
+      "libjpeg-turbo-2.1.0/simd/x86_64/jchuff-sse2.asm"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-comp-output",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdatadst.c",
+          "libjpeg-turbo-2.1.0/jdatadst-tj.c",
+          "libjpeg-turbo-2.0.90/jdatadst.c",
+          "libjpeg-turbo-2.1.0/jdatasrc.c",
+          "libjpeg-turbo-2.1.0/jdatasrc-tj.c",
+          "libjpeg-turbo-2.0.90/jdatasrc.c"
+        ],
+        "invariant": "Parallel jdatadst/jdatasrc memory manager overflow & signedness safety",
+        "method": "source",
+        "result": "FAILED: identical doubling overflow in jdatadst.c:138 and signed long skip_input_data truncation in jdatasrc.c:172",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-comp-output",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/simd/x86_64/jchuff-sse2.asm",
+          "libjpeg-turbo-2.1.0/jctrans.c"
+        ],
+        "invariant": "jsimd_huff_encode_one_block_sse2 DC diff within jpeg_nbits_table [-32768,32767]",
+        "method": "source",
+        "result": "FAILED: DC diff [-65536,65535] reads OOB outside jpeg_nbits_table and potentially jpeg_mask_bits",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-comp-output",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jcarith.c",
+          "libjpeg-turbo-2.1.0/jccoefct.c",
+          "libjpeg-turbo-2.1.0/jccolor.c",
+          "libjpeg-turbo-2.1.0/jccolext.c",
+          "libjpeg-turbo-2.1.0/jcmarker.c",
+          "libjpeg-turbo-2.1.0/jcicc.c"
+        ],
+        "invariant": "Encoder pipeline bounds under valid params",
+        "method": "source",
+        "result": "PASSED_WITH_HARDENING",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "libjpeg-turbo-2.1.0/jdatadst-tj.c:empty_mem_output_buffer:size-t-doubling-overflow",
+      "libjpeg-turbo-2.1.0/jdatasrc-tj.c:skip_input_data:signed-long-truncation-oob",
+      "jchuff-sse2-dc-nbits-table-oob-read"
+    ],
+    "unresolved": [],
+    "coverage_id": "libjpeg-turbo-2.1.0%2Fjdatadst.c%23empty_mem_output_buffer::libjpeg-turbo-2.1.0%2Fjctrans.c%23jpeg_write_coefficients::libjpeg-core%2Fcompressor-output-and-memdest::MEMORY-SAFETY-AND-BINARY.md%23Bounds%2C%20integer%2C%20and%20representation%20attack%20classes",
+    "hardening_notes": [
+      "jccolor.c:610 invalid in_color_space enum OOB read; jcmarker.c:153/196 unvalidated table indices",
+      "jcarith.c:438 shift UB if arith_dc_L/U >= 32; jcicc.c:96 >255 APP2 sequence truncation"
+    ]
+  },
+  {
+    "canonical_refs": {
+      "surface": "libjpeg-turbo-2.1.0/jdcol565.c#ycc_rgb565_convert_internal",
+      "boundary": "libjpeg-turbo-2.1.0/jdcolor.c#jinit_color_deconverter",
+      "subsystem": "libjpeg-core/decompressor-output-pipeline",
+      "attack_class": "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes"
+    },
+    "surface": "Decompression main/post controllers, IDCT manager, and RGB565/extended colorspace conversion",
+    "boundary": "Decoded/upsampled component rows and caller output buffers/color_space to jdcolor/jdcol565/jdpostct",
+    "subsystem": "libjpeg-core/decompressor-output-pipeline",
+    "attack_class": "Memory safety: bounds, integer underflow, and alignment buffer handling",
+    "starting_paths": [
+      "libjpeg-turbo-2.1.0/jdcolor.c",
+      "libjpeg-turbo-2.1.0/jdcol565.c",
+      "libjpeg-turbo-2.1.0/jdcolext.c",
+      "libjpeg-turbo-2.1.0/jdmainct.c",
+      "libjpeg-turbo-2.1.0/jdpostct.c",
+      "libjpeg-turbo-2.1.0/jddctmgr.c",
+      "libjpeg-turbo-2.1.0/jdsample.c"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+      "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes",
+      "MEMORY-SAFETY-AND-BINARY.md#Universal moves",
+      "MEMORY-SAFETY-AND-BINARY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#HTTP framing and cache attack classes",
+        "reason": "No HTTP server, HTTP parser, cache, or authentication code exists in d:/Libjpeg."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "No user authentication, multi-tenant authorization, or role model exists in the native codec library."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Cryptography and secrets",
+        "reason": "No cryptographic primitives, secrets, or key management exist in libjpeg-turbo."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 2,
+    "status": "candidate",
+    "agent_id": "hunter-decomp-output",
+    "reviewed_paths": [
+      "libjpeg-turbo-2.1.0/jdcol565.c",
+      "libjpeg-turbo-2.1.0/jdcolext.c",
+      "libjpeg-turbo-2.1.0/jdcolor.c",
+      "libjpeg-turbo-2.1.0/jddctmgr.c",
+      "libjpeg-turbo-2.1.0/jdmainct.c",
+      "libjpeg-turbo-2.1.0/jdpostct.c",
+      "libjpeg-turbo-2.1.0/jdsample.c",
+      "libjpeg-turbo-2.1.0/jquant1.c",
+      "libjpeg-turbo-2.1.0/jquant2.c"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-decomp-output",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdcol565.c",
+          "libjpeg-turbo-2.1.0/jdcolor.c",
+          "libjpeg-turbo-2.1.0/jdsample.c",
+          "libjpeg-turbo-2.1.0/jdpostct.c",
+          "libjpeg-turbo-2.1.0/jdmainct.c"
+        ],
+        "invariant": "jdcol565 num_cols initialized per row inside while (--num_rows >= 0)",
+        "method": "source",
+        "result": "VIOLATED in 2.0.90 & 2.1.0: num_cols initialized outside row loop, underflows to 0xFFFFFFFF causing ~8GiB heap OOB write when num_rows>=2 with unaligned rows",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-decomp-output",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdcolor.c",
+          "libjpeg-turbo-2.1.0/jdpostct.c"
+        ],
+        "invariant": "JCS_RGB565 with quantize_colors initializes full post->buffer",
+        "method": "source",
+        "result": "VIOLATED in 2.0.90 & 2.1.0: 2B/px written into 3B/px unzeroed post->buffer -> uninit read in color_quantize & c_scales[-1] in 2-pass quantizer",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-decomp-output",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdcolext.c",
+          "libjpeg-turbo-2.1.0/jdmainct.c",
+          "libjpeg-turbo-2.1.0/jddctmgr.c",
+          "libjpeg-turbo-2.1.0/jdsample.c"
+        ],
+        "invariant": "Remaining decompression output pipeline bounds",
+        "method": "source",
+        "result": "PASS",
+        "artifact": null
+      },
+      {
+        "agent_id": "verifier-gcc-asan",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdcol565.c",
+          "libjpeg-turbo-2.1.0/jdcolor.c",
+          "libjpeg-turbo-2.1.0/jdsample.c"
+        ],
+        "invariant": "2.1.0 jdcol565 num_cols underflow heap overflow",
+        "method": "local",
+        "result": "CONFIRMED: ASan heap-buffer-overflow WRITE at jdcol565.c:164",
+        "artifact": "agents/verifier-gcc-asan/artifacts/210_jdcol565_gcc.log"
+      },
+      {
+        "agent_id": "verifier-core-210",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/jdcolor.c",
+          "libjpeg-turbo-2.1.0/jdpostct.c",
+          "libjpeg-turbo-2.1.0/jquant1.c",
+          "libjpeg-turbo-2.1.0/jquant2.c"
+        ],
+        "invariant": "2.1.0 JCS_RGB565 + quantize_colors uninit & OOB",
+        "method": "local",
+        "result": "CONFIRMED: 33823 Valgrind uninit errors (1-pass) & UBSan index -1 OOB at jquant2.c:383 (2-pass)",
+        "artifact": "agents/verifier-core-210/artifacts/210_jdpostct_rgb565_quantize.log"
+      }
+    ],
+    "result_fingerprints": [
+      "jdcol565-num-cols-underflow-oob-write",
+      "jdpostct-rgb565-quantize-uninitialized-read"
+    ],
+    "unresolved": [],
+    "coverage_id": "libjpeg-turbo-2.1.0%2Fjdcol565.c%23ycc_rgb565_convert_internal::libjpeg-turbo-2.1.0%2Fjdcolor.c%23jinit_color_deconverter::libjpeg-core%2Fdecompressor-output-pipeline::MEMORY-SAFETY-AND-BINARY.md%23Bounds%2C%20integer%2C%20and%20representation%20attack%20classes",
+    "hardening_notes": [
+      "jdcolor.c:579 signed left-shift UB in PACK_TWO_PIXELS on 32-bit long targets"
+    ]
+  },
+  {
+    "canonical_refs": {
+      "surface": "libjpeg-turbo-2.1.0/simd/arm/aarch64/jchuff-neon.c#jsimd_huff_encode_one_block_neon",
+      "boundary": "libjpeg-turbo-2.1.0/simd/arm/jcphuff-neon.c#jsimd_encode_mcu_AC_refine_prepare_neon",
+      "subsystem": "libjpeg-core/simd-arm64-neon",
+      "attack_class": "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes"
+    },
+    "surface": "ARM64 Neon SIMD assembly/intrinsics (PDF item #12)",
+    "boundary": "ARM64 Neon SIMD vector alignment boundary",
+    "subsystem": "libjpeg-core/simd-arm64-neon",
+    "attack_class": "Memory safety: ARM64 Neon SIMD alignment",
+    "starting_paths": [
+      "libjpeg-turbo-2.0.90/simd/arm/aarch64/jchuff-neon.c",
+      "libjpeg-turbo-2.1.0/simd/arm/aarch64/jchuff-neon.c"
+    ],
+    "ordinary_attack_class_block": null,
+    "selected_companion_blocks": [],
+    "excluded_blocks": [
+      {
+        "block": "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes",
+        "reason": "No ARM64 host, cross-compiler, or QEMU installed locally; source diff 2.0.90->2.1.0 shows only Visual Studio CLZL->CLZLL portability fix, not an alignment heap over-read."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "out_of_scope",
+    "agent_id": null,
+    "reviewed_paths": [],
+    "local_checks": [],
+    "result_fingerprints": [],
+    "unresolved": [
+      "Missing ARM64 toolchain/emulator in local environment and PDF item #12 alignment bug does not exist in 2.0.90->2.1.0 diff."
+    ],
+    "coverage_id": "libjpeg-turbo-2.1.0%2Fsimd%2Farm%2Faarch64%2Fjchuff-neon.c%23jsimd_huff_encode_one_block_neon::libjpeg-turbo-2.1.0%2Fsimd%2Farm%2Fjcphuff-neon.c%23jsimd_encode_mcu_AC_refine_prepare_neon::libjpeg-core%2Fsimd-arm64-neon::MEMORY-SAFETY-AND-BINARY.md%23Bounds%2C%20integer%2C%20and%20representation%20attack%20classes"
+  },
+  {
+    "canonical_refs": {
+      "surface": "libjpeg-turbo-2.1.0/turbojpeg-jni.c#Java_org_libjpegturbo_turbojpeg_TJDecompressor_decompress",
+      "boundary": "libjpeg-turbo-2.1.0/turbojpeg-jni.c#JNICustomFilter",
+      "subsystem": "turbojpeg/java-jni",
+      "attack_class": "MEMORY-SAFETY-AND-BINARY.md#FFI and ABI attack classes"
+    },
+    "surface": "Java JNI wrapper (TJCompressor, TJDecompressor, TJTransformer, YUV, CustomFilter)",
+    "boundary": "Java array/parameter boundary to native C memory and critical array pinning",
+    "subsystem": "turbojpeg/java-jni",
+    "attack_class": "Memory safety: FFI/JNI bounds, integer overflow, use-after-release, critical callbacks",
+    "starting_paths": [
+      "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+      "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJDecompressor.java",
+      "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJCompressor.java",
+      "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJTransformer.java"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+      "MEMORY-SAFETY-AND-BINARY.md#FFI and ABI attack classes",
+      "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes",
+      "MEMORY-SAFETY-AND-BINARY.md#Lifetime, type, and concurrency attack classes",
+      "MEMORY-SAFETY-AND-BINARY.md#Universal moves",
+      "MEMORY-SAFETY-AND-BINARY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#HTTP framing and cache attack classes",
+        "reason": "No HTTP server, HTTP parser, cache, or authentication code exists in d:/Libjpeg."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "No user authentication, multi-tenant authorization, or role model exists in the native codec library."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Cryptography and secrets",
+        "reason": "No cryptographic primitives, secrets, or key management exist in libjpeg-turbo."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-jni",
+    "reviewed_paths": [
+      "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJ.java",
+      "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJCompressor.java",
+      "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJCustomFilter.java",
+      "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJDecompressor.java",
+      "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJLoader-unix.java.in",
+      "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJLoader-win.java.in",
+      "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJTransform.java",
+      "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJTransformer.java",
+      "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/YUVImage.java",
+      "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+      "libjpeg-turbo-2.1.0/turbojpeg.c"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-jni",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+          "libjpeg-turbo-2.1.0/turbojpeg.c",
+          "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJCompressor.java",
+          "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJDecompressor.java",
+          "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/YUVImage.java"
+        ],
+        "invariant": "JNI GetPrimitiveArrayCritical lifetimes & buffer/offset bounds",
+        "method": "source",
+        "result": "VIOLATED: premature SAFE_RELEASE in all 4 planar YUV funcs; zero desiredWidth/Height OOB write; int32 bounds overflows; negative srcX/srcY in encodeYUV; negative jpegSize wrap",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-jni",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/turbojpeg-jni.c",
+          "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJTransformer.java",
+          "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJTransform.java",
+          "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJCustomFilter.java",
+          "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJ.java",
+          "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJLoader-unix.java.in",
+          "libjpeg-turbo-2.1.0/java/org/libjpegturbo/turbojpeg/TJLoader-win.java.in"
+        ],
+        "invariant": "JNI transform callback critical rules, bufsize check, op bounds, handle lifecycle",
+        "method": "source",
+        "result": "VIOLATED: JNICustomFilter under critical lock; uncropped dstBuf size bypass; unvalidated op (consolidated with tjTransform); unsynchronized destroy/protected handle",
+        "artifact": null
+      }
+    ],
+    "result_fingerprints": [
+      "jni:use-after-release:GetPrimitiveArrayCritical-yuv-planes",
+      "jni:oob-write:TJDecompressor_decompress-zero-desired-dims",
+      "jni:int-overflow:buffer-bounds-checks",
+      "jni:oob-read:TJCompressor_encodeYUV-negative-srcX-srcY",
+      "jni:spec-violation:JNICustomFilter-under-critical-lock",
+      "jni:oob-write:TJTransformer_transform-uncropped-bufsize-bypass",
+      "libjpeg-turbo-2.1.0/turbojpeg.c:tjTransform:oob-read-xformtypes",
+      "jni:uaf-double-free:handle-lifecycle-and-protected-handle",
+      "jni:oob-read:negative-jpegSize-unsigned-wrap"
+    ],
+    "unresolved": [],
+    "coverage_id": "libjpeg-turbo-2.1.0%2Fturbojpeg-jni.c%23Java_org_libjpegturbo_turbojpeg_TJDecompressor_decompress::libjpeg-turbo-2.1.0%2Fturbojpeg-jni.c%23JNICustomFilter::turbojpeg%2Fjava-jni::MEMORY-SAFETY-AND-BINARY.md%23FFI%20and%20ABI%20attack%20classes",
+    "hardening_notes": [
+      "turbojpeg-jni.c:89 MT-unsafe setenv in ProcessSystemProperties",
+      "TJTransformer.java:40 double-init handle leak & params leak at turbojpeg-jni.c:1137",
+      "turbojpeg-jni.c:1124 missing null checks & inverted yuvImage check"
+    ]
+  },
+  {
+    "canonical_refs": {
+      "surface": "libjpeg-turbo-2.1.0/turbojpeg.c#tjTransform",
+      "boundary": "libjpeg-turbo-2.1.0/turbojpeg.c#tjDecompress2",
+      "subsystem": "turbojpeg/c-api-and-transform",
+      "attack_class": "MEMORY-SAFETY-AND-BINARY.md#Lifetime, type, and concurrency attack classes"
+    },
+    "surface": "TurboJPEG C API (decompress/YUV/compress/transform/load/save) and jpegtran/transupp",
+    "boundary": "Untrusted images and caller API params to TurboJPEG buffers, transforms, and error recovery",
+    "subsystem": "turbojpeg/c-api-and-transform",
+    "attack_class": "Memory safety: bounds, integer, uninit YUV, lifetime, and error cleanup",
+    "starting_paths": [
+      "libjpeg-turbo-2.0.90/turbojpeg.c",
+      "libjpeg-turbo-2.1.0/turbojpeg.c",
+      "libjpeg-turbo-2.1.0/transupp.c",
+      "libjpeg-turbo-2.1.0/jpegtran.c",
+      "libjpeg-turbo-2.1.0/jdatadst-tj.c",
+      "libjpeg-turbo-2.1.0/jdatasrc-tj.c"
+    ],
+    "ordinary_attack_class_block": "ATTACK-CLASSES.md#Resource and file handling",
+    "selected_companion_blocks": [
+      "MEMORY-SAFETY-AND-BINARY.md#Core discipline",
+      "MEMORY-SAFETY-AND-BINARY.md#Bounds, integer, and representation attack classes",
+      "MEMORY-SAFETY-AND-BINARY.md#Lifetime, type, and concurrency attack classes",
+      "MEMORY-SAFETY-AND-BINARY.md#Universal moves",
+      "MEMORY-SAFETY-AND-BINARY.md#Validation rules"
+    ],
+    "excluded_blocks": [
+      {
+        "block": "WEB-PROTOCOL-AND-AUTH.md#HTTP framing and cache attack classes",
+        "reason": "No HTTP server, HTTP parser, cache, or authentication code exists in d:/Libjpeg."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Access control",
+        "reason": "No user authentication, multi-tenant authorization, or role model exists in the native codec library."
+      },
+      {
+        "block": "ATTACK-CLASSES.md#Cryptography and secrets",
+        "reason": "No cryptographic primitives, secrets, or key management exist in libjpeg-turbo."
+      }
+    ],
+    "prior_status": "none",
+    "attempts": [],
+    "wave": 1,
+    "status": "candidate",
+    "agent_id": "hunter-turbojpeg",
+    "reviewed_paths": [
+      "libjpeg-turbo-2.0.90/jdatadst-tj.c",
+      "libjpeg-turbo-2.0.90/jdatasrc-tj.c",
+      "libjpeg-turbo-2.0.90/jpegtran.c",
+      "libjpeg-turbo-2.0.90/rdjpgcom.c",
+      "libjpeg-turbo-2.0.90/transupp.c",
+      "libjpeg-turbo-2.0.90/turbojpeg.c",
+      "libjpeg-turbo-2.0.90/turbojpeg.h",
+      "libjpeg-turbo-2.0.90/wrjpgcom.c",
+      "libjpeg-turbo-2.1.0/jdatadst-tj.c",
+      "libjpeg-turbo-2.1.0/jdatasrc-tj.c",
+      "libjpeg-turbo-2.1.0/jpegtran.c",
+      "libjpeg-turbo-2.1.0/rdjpgcom.c",
+      "libjpeg-turbo-2.1.0/transupp.c",
+      "libjpeg-turbo-2.1.0/turbojpeg.c",
+      "libjpeg-turbo-2.1.0/turbojpeg.h",
+      "libjpeg-turbo-2.1.0/wrjpgcom.c"
+    ],
+    "local_checks": [
+      {
+        "agent_id": "hunter-turbojpeg",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/turbojpeg.c",
+          "libjpeg-turbo-2.1.0/turbojpeg.c",
+          "libjpeg-turbo-2.0.90/turbojpeg.h",
+          "libjpeg-turbo-2.1.0/turbojpeg.h"
+        ],
+        "invariant": "PDF #10 Grayscale YUV, scaling dims, integer overflows, and bailout lifetime",
+        "method": "source",
+        "result": "PDF #10 TJSAMP_GRAY is 1-plane by design (no 2.0.90->2.1.0 change); FOUND real bugs in 2.1.0: tjDecompressToYUV2 unscaled dims heap overflow, YUV int32 plane offset underflow, tjBufSize int32 overflow, tjTransform op OOB & neg crop; FOUND 2.0.90 bailout double-free (fixed 2.1.0)",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-turbojpeg",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/transupp.c",
+          "libjpeg-turbo-2.1.0/transupp.c",
+          "libjpeg-turbo-2.0.90/jpegtran.c",
+          "libjpeg-turbo-2.1.0/jpegtran.c"
+        ],
+        "invariant": "PDF #15 MCU crop check & crop extension bounds",
+        "method": "source",
+        "result": "transupp.c identical 2.0.90/2.1.0; positive crop MCU alignment checked, but FOUND do_crop_ext_flat comp_width-1 OOB read & do_crop_ext_reflect infinite loop on images < 1 iMCU wide",
+        "artifact": null
+      },
+      {
+        "agent_id": "hunter-turbojpeg",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/jdatadst-tj.c",
+          "libjpeg-turbo-2.1.0/jdatadst-tj.c",
+          "libjpeg-turbo-2.0.90/jdatasrc-tj.c",
+          "libjpeg-turbo-2.1.0/jdatasrc-tj.c",
+          "libjpeg-turbo-2.0.90/rdjpgcom.c",
+          "libjpeg-turbo-2.1.0/rdjpgcom.c",
+          "libjpeg-turbo-2.0.90/wrjpgcom.c",
+          "libjpeg-turbo-2.1.0/wrjpgcom.c"
+        ],
+        "invariant": "TurboJPEG mem src/dst & rdjpgcom/wrjpgcom bounds",
+        "method": "source",
+        "result": "rdjpgcom/wrjpgcom passed; FOUND jdatadst-tj.c 32-bit doubling overflow & jdatasrc-tj.c LLP64/ILP32 signed long skip OOB",
+        "artifact": null
+      },
+      {
+        "agent_id": "verifier-gcc-asan",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/turbojpeg.c"
+        ],
+        "invariant": "2.1.0 tjDecompressToYUV2 unscaled dims heap overflow",
+        "method": "local",
+        "result": "CONFIRMED: ASan heap-buffer-overflow WRITE 1000B past 4000B buffer at turbojpeg.c:1776",
+        "artifact": "agents/verifier-gcc-asan/artifacts/210_tjDecompressToYUV2_gcc.log"
+      },
+      {
+        "agent_id": "verifier-turbojpeg-210",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/transupp.c",
+          "libjpeg-turbo-2.1.0/jpegtran.c"
+        ],
+        "invariant": "2.1.0 do_crop_ext_flat OOB read & do_crop_ext_reflect hang",
+        "method": "local",
+        "result": "CONFIRMED: ASan heap-buffer-overflow READ at transupp.c:453 & exit 124 timeout on reflect",
+        "artifact": "agents/verifier-turbojpeg-210/artifacts/210_transupp_crop_ext_flat_oob_and_reflect_hang.log"
+      },
+      {
+        "agent_id": "verifier-gcc-asan",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/turbojpeg.c"
+        ],
+        "invariant": "2.1.0 tjTransform unvalidated t[i].op OOB read",
+        "method": "local",
+        "result": "CONFIRMED: UBSan index 8 out of bounds for JXFORM_CODE [8] at turbojpeg.c:1934",
+        "artifact": "agents/verifier-gcc-asan/artifacts/210_tjTransform_op_gcc.log"
+      },
+      {
+        "agent_id": "verifier-turbojpeg-210",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.1.0/turbojpeg.c"
+        ],
+        "invariant": "2.1.0 tjBufSize & YUV plane offset int32 overflows",
+        "method": "local",
+        "result": "CONFIRMED: UBSan signed integer overflow at turbojpeg.c:536 and 942",
+        "artifact": "agents/verifier-turbojpeg-210/artifacts/210_tjBufSize_int32_overflow.log"
+      },
+      {
+        "agent_id": "verifier-2090-diff",
+        "reviewed_paths": [
+          "libjpeg-turbo-2.0.90/turbojpeg.c",
+          "libjpeg-turbo-2.1.0/turbojpeg.c",
+          "libjpeg-turbo-2.0.90/jdatadst-tj.c"
+        ],
+        "invariant": "2.0.90 bailout missing term_destination double-free",
+        "method": "local",
+        "result": "CONFIRMED: ASan attempting double-free in 2.0.90 vs clean exit 0 in 2.1.0",
+        "artifact": "agents/verifier-2090-diff/artifacts/2090_turbojpeg_bailout_double_free.log"
+      }
+    ],
+    "result_fingerprints": [
+      "libjpeg-turbo-2.1.0/turbojpeg.c:tjTransform:oob-read-xformtypes",
+      "libjpeg-turbo-2.1.0/turbojpeg.c:tjTransform:neg-crop-jdimension-overflow",
+      "libjpeg-turbo-2.1.0/turbojpeg.c:tjDecompressToYUV2:unscaled-dims-heap-overflow",
+      "libjpeg-turbo-2.1.0/turbojpeg.c:yuv-plane-offset-int32-underflow",
+      "libjpeg-turbo-2.1.0/turbojpeg.c:tjBufSize:int32-mult-overflow",
+      "libjpeg-turbo-2.1.0/transupp.c:do_crop_ext_flat:comp-width-underflow-oob",
+      "libjpeg-turbo-2.1.0/jdatadst-tj.c:empty_mem_output_buffer:size-t-doubling-overflow",
+      "libjpeg-turbo-2.1.0/jdatasrc-tj.c:skip_input_data:signed-long-truncation-oob",
+      "libjpeg-turbo-2.0.90/turbojpeg.c:bailout-missing-term-destination-uaf"
+    ],
+    "unresolved": [],
+    "coverage_id": "libjpeg-turbo-2.1.0%2Fturbojpeg.c%23tjTransform::libjpeg-turbo-2.1.0%2Fturbojpeg.c%23tjDecompress2::turbojpeg%2Fc-api-and-transform::MEMORY-SAFETY-AND-BINARY.md%23Lifetime%2C%20type%2C%20and%20concurrency%20attack%20classes",
+    "hardening_notes": [
+      "PDF #10 TJSAMP_GRAY caller hazard: callers allocating 3-plane YUV without checking subsamp get untouched U/V",
+      "turbojpeg.c:2207 tjSaveImage missing (size_t) cast wraps row*pitch mod 2^32 for >4GB images",
+      "turbojpeg.c:926 pad==0 accepted by tjEncodeYUV3/tjDecodeYUV",
+      "turbojpeg.c:1810 tjDecompressToYUV2 setjmp path omits jpeg_abort_decompress"
+    ]
+  }
+]

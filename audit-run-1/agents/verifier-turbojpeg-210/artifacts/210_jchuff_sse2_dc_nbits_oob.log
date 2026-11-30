@@ -1,0 +1,33 @@
+=== CHECK 6: 2.1.0 jchuff-sse2.asm DC nbits table OOB read ===
+Finished write_coefficients outsz=337
+EXIT=0
+Breakpoint 1 at 0x164320
+warning: Error disabling address space randomization: Operation not permitted
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+
+Breakpoint 1, 0x00005a71d8550320 in jsimd_huff_encode_one_block_sse2 ()
+
+Breakpoint 1, 0x00005a71d8550320 in jsimd_huff_encode_one_block_sse2 ()
+=> 0x5a71d8550320 <jsimd_huff_encode_one_block_sse2>:	movups (%rdx),%xmm3
+   0x5a71d8550323 <jsimd_huff_encode_one_block_sse2+3>:	push   %rbx
+   0x5a71d8550324 <jsimd_huff_encode_one_block_sse2+4>:	push   %rbp
+   0x5a71d8550325 <jsimd_huff_encode_one_block_sse2+5>:	movdqa %xmm3,%xmm0
+   0x5a71d8550329 <jsimd_huff_encode_one_block_sse2+9>:	push   %r12
+Dump of assembler code for function jsimd_huff_encode_one_block_sse2:
+=> 0x00005a71d8550320 <+0>:	movups (%rdx),%xmm3
+   0x00005a71d8550323 <+3>:	push   %rbx
+   0x00005a71d8550324 <+4>:	push   %rbp
+   0x00005a71d8550325 <+5>:	movdqa %xmm3,%xmm0
+   0x00005a71d8550329 <+9>:	push   %r12
+   0x00005a71d855032b <+11>:	mov    %rdi,%r10
+   0x00005a71d855032e <+14>:	mov    %rsi,%rax
+   0x00005a71d8550331 <+17>:	movups 0x10(%rdx),%xmm1
+   0x00005a71d8550335 <+21>:	movswq (%rdx),%rbp
+   0x00005a71d8550339 <+25>:	lea    0x56340(%rip),%rsi        # 0x5a71d85a6680
+   0x00005a71d8550340 <+32>:	pxor   %xmm4,%xmm4
+   0x00005a71d8550344 <+36>:	sub    %rcx,%rbp
+   0x00005a71d8550347 <+39>:	punpckldq %xmm1,%xmm0
+   0x00005a71d855034b <+43>:	lea    -0x80(%rsp),%rdi
+   0x00005a71d8550350 <+48>:	pshuflw $0xc9,%xmm0,%xmm0
+   0x00005a71d8550355 <+53>:	pinsrw $0x2,0x20(%rdx),%xmm0

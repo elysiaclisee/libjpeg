@@ -1,0 +1,78 @@
+=== CHECK 1: djpeg -maxscans 2 vs -maxscans 2 -verbose ===
+$ /src/libjpeg-turbo-2.1.0/build-asan/djpeg -maxscans 2 -outfile /dev/null /src/seeds/progressive.jpg
+Scan number 3 exceeds maximum scans (2)
+EXIT_CODE_MAXSCANS_ONLY=1
+$ /src/libjpeg-turbo-2.1.0/build-asan/djpeg -maxscans 2 -verbose -outfile /dev/null /src/seeds/progressive.jpg
+libjpeg-turbo version 2.1.0 (build 20261107)
+Copyright (C) 2009-2021 D. R. Commander
+Copyright (C) 2015, 2020 Google, Inc.
+Copyright (C) 2019-2020 Arm Limited
+Copyright (C) 2015-2016, 2018 Matthieu Darbois
+Copyright (C) 2011-2016 Siarhei Siamashka
+Copyright (C) 2015 Intel Corporation
+Copyright (C) 2013-2014 Linaro Limited
+Copyright (C) 2013-2014 MIPS Technologies, Inc.
+Copyright (C) 2009, 2012 Pierre Ossman for Cendio AB
+Copyright (C) 2009-2011 Nokia Corporation and/or its subsidiary(-ies)
+Copyright (C) 1999-2006 MIYASAKA Masaru
+Copyright (C) 1991-2020 Thomas G. Lane, Guido Vollbeding
+
+Emulating The Independent JPEG Group's software, version 6b  27-Mar-1998
+
+Start of Image
+JFIF APP0 marker: version 1.01, density 1x1  0
+Define Quantization Table 0  precision 0
+Define Quantization Table 1  precision 0
+Start Of Frame 0xc2: width=1, height=1, components=3
+    Component 1: 2hx2v q=0
+    Component 2: 1hx1v q=1
+    Component 3: 1hx1v q=1
+Define Huffman Table 0x00
+Define Huffman Table 0x01
+Start Of Scan: 3 components
+    Component 1: dc=0 ac=0
+    Component 2: dc=1 ac=0
+    Component 3: dc=1 ac=0
+  Ss=0, Se=0, Ah=0, Al=1
+Define Huffman Table 0x10
+Start Of Scan: 1 components
+    Component 1: dc=0 ac=0
+  Ss=1, Se=5, Ah=0, Al=2
+Define Huffman Table 0x11
+Start Of Scan: 1 components
+    Component 3: dc=0 ac=1
+  Ss=1, Se=63, Ah=0, Al=1
+Define Huffman Table 0x11
+Start Of Scan: 1 components
+    Component 2: dc=0 ac=1
+  Ss=1, Se=63, Ah=0, Al=1
+Define Huffman Table 0x10
+Start Of Scan: 1 components
+    Component 1: dc=0 ac=0
+  Ss=6, Se=63, Ah=0, Al=2
+Define Huffman Table 0x10
+Start Of Scan: 1 components
+    Component 1: dc=0 ac=0
+  Ss=1, Se=63, Ah=2, Al=1
+Start Of Scan: 3 components
+    Component 1: dc=0 ac=0
+    Component 2: dc=0 ac=0
+    Component 3: dc=0 ac=0
+  Ss=0, Se=0, Ah=1, Al=0
+Define Huffman Table 0x11
+Start Of Scan: 1 components
+    Component 3: dc=0 ac=1
+  Ss=1, Se=63, Ah=1, Al=0
+Define Huffman Table 0x11
+Start Of Scan: 1 components
+    Component 2: dc=0 ac=1
+  Ss=1, Se=63, Ah=1, Al=0
+Define Huffman Table 0x10
+Start Of Scan: 1 components
+    Component 1: dc=0 ac=0
+  Ss=1, Se=63, Ah=1, Al=0
+End Of Image
+EXIT_CODE_WITH_VERBOSE=0
+--- jpegtran -maxscans 2 vs -maxscans 2 -verbose ---
+JPEGTRAN_MAXSCANS_ONLY=139
+JPEGTRAN_WITH_VERBOSE=139

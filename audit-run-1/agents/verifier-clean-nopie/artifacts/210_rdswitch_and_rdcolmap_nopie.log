@@ -1,0 +1,6 @@
+=== 2.1.0 rdswitch.c signed long overflow UBSan ===
+timeout: failed to run command '/work/b210-ubsan/cjpeg-static': No such file or directory
+EXIT_RDSWITCH=127
+=== 2.1.0 12-bit rdcolmap.c -> jquant2.c error_limit OOB ===
+timeout: failed to run command '/work/b210-12bit/djpeg-static': No such file or directory
+EXIT_RDCOLMAP12=127

@@ -1,0 +1,7 @@
+=== 2.1.0 jdcoefct.c vertical last_iMCU_row - 1 underflow ===
+--- djpeg 2.1.0 default (block smoothing ON) ---
+Bogus virtual array access
+EXIT_DEFAULT=1
+--- djpeg 2.1.0 -nosmooth ---
+Bogus virtual array access
+EXIT_NOSMOOTH=1

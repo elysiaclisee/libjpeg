@@ -1,0 +1,18 @@
+=== 2.1.0 jdcoefct.c missing access_rows increment row 1 uninit ===
+==1650== Conditional jump or move depends on uninitialised value(s)
+==1650==    at 0x11D6C9: decompress_smooth_data (jdcoefct.c:617)
+==1650== Conditional jump or move depends on uninitialised value(s)
+==1650==    at 0x11D7CC: decompress_smooth_data (jdcoefct.c:637)
+==1650== Conditional jump or move depends on uninitialised value(s)
+==1650==    at 0x11D885: decompress_smooth_data (jdcoefct.c:655)
+==1650== Conditional jump or move depends on uninitialised value(s)
+==1650==    at 0x11D917: decompress_smooth_data (jdcoefct.c:674)
+==1650== Conditional jump or move depends on uninitialised value(s)
+==1650==    at 0x11DCD1: decompress_smooth_data (jdcoefct.c:774)
+==1650== Conditional jump or move depends on uninitialised value(s)
+==1650==    by 0x11D460: decompress_smooth_data (jdcoefct.c:784)
+==1650== Conditional jump or move depends on uninitialised value(s)
+==1650==    by 0x11D460: decompress_smooth_data (jdcoefct.c:784)
+==1650== Use of uninitialised value of size 8
+==1650==    by 0x11D460: decompress_smooth_data (jdcoefct.c:784)
+==1650== ERROR SUMMARY: 92 errors from 8 contexts (suppressed: 0 from 0)

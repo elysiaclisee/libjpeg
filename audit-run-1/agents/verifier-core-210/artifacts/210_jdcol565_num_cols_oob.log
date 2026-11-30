@@ -1,0 +1,2 @@
+=== CHECK 1: 2.1.0 jdcol565.c num_cols underflow OOB write ===
+EXIT=139

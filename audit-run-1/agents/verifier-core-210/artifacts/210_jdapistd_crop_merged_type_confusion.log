@@ -1,0 +1,6 @@
+=== CHECK 3: 2.1.0 djpeg -nosmooth -crop 1x1+0+0 type confusion ===
+--- ASan ---
+EXIT_ASAN=0
+--- Valgrind (note jmemmgr small pool packs structs inside 1 slab, so check output/corruption) ---
+==1589== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+/work/run.sh: line 140: /work/t_typeconf: No such file or directory
