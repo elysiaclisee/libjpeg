@@ -1,0 +1,54 @@
+==4248== Memcheck, a memory error detector
+==4248== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==4248== Using Valgrind-3.18.1 and LibVEX; rerun with -h for copyright info
+==4248== Command: /src/build_2090_valgrind/cjpeg-static -outfile /dev/null poc23_bad_maxval.ppm
+==4248== 
+==4248== Use of uninitialised value of size 8
+==4248==    at 0x1529F4: ??? (/src/libjpeg-turbo-2.0.90/simd/x86_64/jchuff-sse2.asm:382)
+==4248==    by 0x1FFF0005C7: ???
+==4248==    by 0x1FFEFFFD5F: ???
+==4248== 
+==4248== Conditional jump or move depends on uninitialised value(s)
+==4248==    at 0x152C2E: ??? (/src/libjpeg-turbo-2.0.90/simd/x86_64/jchuff-sse2.asm:507)
+==4248==    by 0x1FFF0005C7: ???
+==4248==    by 0x1FFEFFFD5F: ???
+==4248== 
+==4248== Conditional jump or move depends on uninitialised value(s)
+==4248==    at 0x129843: flush_bits (jchuff.c:514)
+==4248==    by 0x14D3F3: finish_pass_huff (jchuff.c:765)
+==4248==    by 0x119FA1: finish_pass_master (jcmaster.c:558)
+==4248==    by 0x116BA7: jpeg_finish_compress (jcapimin.c:171)
+==4248==    by 0x10D8C7: main (cjpeg.c:671)
+==4248== 
+==4248== Syscall param write(buf) points to uninitialised byte(s)
+==4248==    at 0x4973957: write (write.c:26)
+==4248==    by 0x48E9E3C: _IO_file_write@@GLIBC_2.2.5 (fileops.c:1182)
+==4248==    by 0x48EB900: new_do_write (fileops.c:450)
+==4248==    by 0x48EB900: _IO_new_do_write (fileops.c:427)
+==4248==    by 0x48EB900: _IO_do_write@@GLIBC_2.2.5 (fileops.c:424)
+==4248==    by 0x48E9427: _IO_file_sync@@GLIBC_2.2.5 (fileops.c:800)
+==4248==    by 0x48DE0F9: fflush (iofflush.c:40)
+==4248==    by 0x11ED64: term_destination (jdatadst.c:181)
+==4248==    by 0x116D0F: jpeg_finish_compress (jcapimin.c:193)
+==4248==    by 0x10D8C7: main (cjpeg.c:671)
+==4248==  Address 0x4a924bf is 623 bytes inside a block of size 4,096 alloc'd
+==4248==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==4248==    by 0x48DDAF3: _IO_file_doallocate (filedoalloc.c:101)
+==4248==    by 0x48ECBFF: _IO_doallocbuf (genops.c:347)
+==4248==    by 0x48EBE7F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:746)
+==4248==    by 0x48EA624: _IO_new_file_xsputn (fileops.c:1245)
+==4248==    by 0x48EA624: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1198)
+==4248==    by 0x48DEF26: fwrite (iofwrite.c:39)
+==4248==    by 0x11ED2D: term_destination (jdatadst.c:178)
+==4248==    by 0x116D0F: jpeg_finish_compress (jcapimin.c:193)
+==4248==    by 0x10D8C7: main (cjpeg.c:671)
+==4248== 
+==4248== 
+==4248== HEAP SUMMARY:
+==4248==     in use at exit: 0 bytes in 0 blocks
+==4248==   total heap usage: 15 allocs, 15 frees, 32,286 bytes allocated
+==4248== 
+==4248== All heap blocks were freed -- no leaks are possible
+==4248== 
+==4248== For lists of detected and suppressed errors, rerun with: -s
+==4248== ERROR SUMMARY: 12 errors from 4 contexts (suppressed: 0 from 0)

@@ -1,0 +1,3 @@
+/src/libjpeg-turbo-2.0.90/rdbmp.c:578:38: runtime error: signed integer overflow: 715827883 * 3 cannot be represented in type 'int'
+/src/libjpeg-turbo-2.0.90/rdbmp.c:634:27: runtime error: signed integer overflow: 715827883 * 3 cannot be represented in type 'int'
+Insufficient memory (case 9)
