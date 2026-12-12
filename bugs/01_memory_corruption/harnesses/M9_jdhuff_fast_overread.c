@@ -48,10 +48,16 @@ int main(void) {
         buf[pos++] = 0x00;
     }
 
+    /* Allocate exact-sized heap buffer so ASan redzone sits immediately at offset pos */
+    unsigned char *exact = malloc(pos);
+    if (!exact) return 1;
+    memcpy(exact, buf, pos);
+
     tjhandle h = tjInitDecompress();
     unsigned char dst[16 * 8 * 3];
-    int rc = tjDecompress2(h, buf, (unsigned long)pos, dst, 16, 0, 8, TJPF_RGB, 0);
+    int rc = tjDecompress2(h, exact, (unsigned long)pos, dst, 16, 0, 8, TJPF_RGB, 0);
     printf("tjDecompress2 rc=%d err=%s\n", rc, rc < 0 ? tjGetErrorStr2(h) : "NONE");
     tjDestroy(h);
+    free(exact);
     return 0;
 }

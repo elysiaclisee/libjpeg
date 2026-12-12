@@ -1,7 +1,9 @@
 === CHECK 4: 2.1.0 tjBufSize int32 mult overflow ===
---- UBSan ---
-EXIT_UBSAN=139
---- Non-UBSan wrapped return ---
+--- Vulnerable (GCC ASan+UBSan) ---
 /src/libjpeg-turbo-2.1.0/turbojpeg.c:536:29: runtime error: signed integer overflow: 65536 * 65536 cannot be represented in type 'int'
 SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /src/libjpeg-turbo-2.1.0/turbojpeg.c:536:29 in 
-EXIT_ASAN=1
+EXIT_VULN=1
+--- Patched (GCC ASan+UBSan) ---
+tjBufSize(65536, 65536, 444) = 25769805824
+TJBUFSIZE(65536, 65536)      = 25769805824
+EXIT_CODE=0

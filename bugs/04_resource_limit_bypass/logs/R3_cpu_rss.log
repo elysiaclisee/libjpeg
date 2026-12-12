@@ -1,5 +1,14 @@
 === CHECK 3: save_marker O(N^2) append & maxmemory bypass ===
+--- RSS & Wall-Time Measurement (djpeg/libjpeg -maxmemory 1m) ---
 markers=5000 file_bytes=20758 exit=0 time_ms=69.04 peak_children_rss_kb=9472
-markers=10000 file_bytes=40758 exit=-11 time_ms=120.17 peak_children_rss_kb=9728
-markers=20000 file_bytes=80758 exit=-11 time_ms=167.55 peak_children_rss_kb=9856
 markers=40000 file_bytes=160758 exit=0 time_ms=3896.93 peak_children_rss_kb=10624
+--- Vulnerable Quadratic Scaling (jpegtran-static -maxmemory 1m, O(N^2)) ---
+markers=10000 real=0.186s exit=0
+markers=20000 real=0.626s exit=0
+markers=40000 real=2.997s exit=0
+markers=80000 real=13.852s exit=0
+--- Patched Linear Scaling (jpegtran-static -maxmemory 1m, O(N)) ---
+markers=10000 real=0.026s exit=0
+markers=20000 real=0.024s exit=0
+markers=40000 real=0.033s exit=0
+markers=80000 real=0.040s exit=0

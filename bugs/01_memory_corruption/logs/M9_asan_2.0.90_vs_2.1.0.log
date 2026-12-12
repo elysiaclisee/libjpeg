@@ -55,4 +55,5 @@ Shadow byte legend (one shadow byte represents 8 application bytes):
 ==2289==ABORTING
 EXIT_2090=1
 --- 2.1.0 ---
-EXIT_210=139
+rc=-1 err=Corrupt JPEG data: bad Huffman code
+EXIT_210=0
