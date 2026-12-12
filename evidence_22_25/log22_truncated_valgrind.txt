@@ -1,0 +1,148 @@
+==7021== Memcheck, a memory error detector
+==7021== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==7021== Using Valgrind-3.18.1 and LibVEX; rerun with -h for copyright info
+==7021== Command: ./test22_2090_debug poc22_truncated_scan1.jpg
+==7021== 
+[DEBUG smoothing_ok] ci=0 input_scan_number=1
+[DEBUG]   coefi=1 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=2 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=3 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=4 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=5 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=6 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=7 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=8 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=9 coef_bits=-1 written_prev=NO
+[DEBUG smoothing_ok] ci=1 input_scan_number=1
+[DEBUG]   coefi=1 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=2 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=3 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=4 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=5 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=6 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=7 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=8 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=9 coef_bits=-1 written_prev=NO
+[DEBUG smoothing_ok] ci=2 input_scan_number=1
+[DEBUG]   coefi=1 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=2 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=3 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=4 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=5 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=6 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=7 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=8 coef_bits=-1 written_prev=NO
+[DEBUG]   coefi=9 coef_bits=-1 written_prev=NO
+Corrupt JPEG data: premature end of data segment
+==7021== Conditional jump or move depends on uninitialised value(s)
+==7021==    at 0x127444: decompress_smooth_data (jdcoefct.c:527)
+==7021==    by 0x13295D: process_data_context_main (jdmainct.c:338)
+==7021==    by 0x10B7BB: jpeg_read_scanlines (jdapistd.c:287)
+==7021==    by 0x10A37A: main (harness22_smoothing.c:20)
+==7021==  Uninitialised value was created by a heap allocation
+==7021==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==7021==    by 0x122EDB: jpeg_get_small (jmemnobs.c:39)
+==7021==    by 0x1216BD: alloc_small (jmemmgr.c:318)
+==7021==    by 0x10D9C3: get_sof (jdmarker.c:278)
+==7021==    by 0x1109E4: read_markers (jdmarker.c:998)
+==7021==    by 0x10D185: consume_markers (jdinput.c:323)
+==7021==    by 0x10AAF0: jpeg_consume_input (jdapimin.c:313)
+==7021==    by 0x10A9EC: jpeg_read_header (jdapimin.c:261)
+==7021==    by 0x10A2D6: main (harness22_smoothing.c:12)
+==7021== 
+==7021== Conditional jump or move depends on uninitialised value(s)
+==7021==    at 0x127AF7: decompress_smooth_data (jdcoefct.c:614)
+==7021==    by 0x13295D: process_data_context_main (jdmainct.c:338)
+==7021==    by 0x10B7BB: jpeg_read_scanlines (jdapistd.c:287)
+==7021==    by 0x10A37A: main (harness22_smoothing.c:20)
+==7021==  Uninitialised value was created by a heap allocation
+==7021==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==7021==    by 0x122EDB: jpeg_get_small (jmemnobs.c:39)
+==7021==    by 0x1216BD: alloc_small (jmemmgr.c:318)
+==7021==    by 0x10D9C3: get_sof (jdmarker.c:278)
+==7021==    by 0x1109E4: read_markers (jdmarker.c:998)
+==7021==    by 0x10D185: consume_markers (jdinput.c:323)
+==7021==    by 0x10AAF0: jpeg_consume_input (jdapimin.c:313)
+==7021==    by 0x10A9EC: jpeg_read_header (jdapimin.c:261)
+==7021==    by 0x10A2D6: main (harness22_smoothing.c:12)
+==7021== 
+==7021== Conditional jump or move depends on uninitialised value(s)
+==7021==    at 0x127D60: decompress_smooth_data (jdcoefct.c:634)
+==7021==    by 0x13295D: process_data_context_main (jdmainct.c:338)
+==7021==    by 0x10B7BB: jpeg_read_scanlines (jdapistd.c:287)
+==7021==    by 0x10A37A: main (harness22_smoothing.c:20)
+==7021==  Uninitialised value was created by a heap allocation
+==7021==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==7021==    by 0x122EDB: jpeg_get_small (jmemnobs.c:39)
+==7021==    by 0x1216BD: alloc_small (jmemmgr.c:318)
+==7021==    by 0x10D9C3: get_sof (jdmarker.c:278)
+==7021==    by 0x1109E4: read_markers (jdmarker.c:998)
+==7021==    by 0x10D185: consume_markers (jdinput.c:323)
+==7021==    by 0x10AAF0: jpeg_consume_input (jdapimin.c:313)
+==7021==    by 0x10A9EC: jpeg_read_header (jdapimin.c:261)
+==7021==    by 0x10A2D6: main (harness22_smoothing.c:12)
+==7021== 
+==7021== Conditional jump or move depends on uninitialised value(s)
+==7021==    at 0x127FC2: decompress_smooth_data (jdcoefct.c:654)
+==7021==    by 0x13295D: process_data_context_main (jdmainct.c:338)
+==7021==    by 0x10B7BB: jpeg_read_scanlines (jdapistd.c:287)
+==7021==    by 0x10A37A: main (harness22_smoothing.c:20)
+==7021==  Uninitialised value was created by a heap allocation
+==7021==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==7021==    by 0x122EDB: jpeg_get_small (jmemnobs.c:39)
+==7021==    by 0x1216BD: alloc_small (jmemmgr.c:318)
+==7021==    by 0x10D9C3: get_sof (jdmarker.c:278)
+==7021==    by 0x1109E4: read_markers (jdmarker.c:998)
+==7021==    by 0x10D185: consume_markers (jdinput.c:323)
+==7021==    by 0x10AAF0: jpeg_consume_input (jdapimin.c:313)
+==7021==    by 0x10A9EC: jpeg_read_header (jdapimin.c:261)
+==7021==    by 0x10A2D6: main (harness22_smoothing.c:12)
+==7021== 
+==7021== Conditional jump or move depends on uninitialised value(s)
+==7021==    at 0x1281C8: decompress_smooth_data (jdcoefct.c:672)
+==7021==    by 0x13295D: process_data_context_main (jdmainct.c:338)
+==7021==    by 0x10B7BB: jpeg_read_scanlines (jdapistd.c:287)
+==7021==    by 0x10A37A: main (harness22_smoothing.c:20)
+==7021==  Uninitialised value was created by a heap allocation
+==7021==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==7021==    by 0x122EDB: jpeg_get_small (jmemnobs.c:39)
+==7021==    by 0x1216BD: alloc_small (jmemmgr.c:318)
+==7021==    by 0x10D9C3: get_sof (jdmarker.c:278)
+==7021==    by 0x1109E4: read_markers (jdmarker.c:998)
+==7021==    by 0x10D185: consume_markers (jdinput.c:323)
+==7021==    by 0x10AAF0: jpeg_consume_input (jdapimin.c:313)
+==7021==    by 0x10A9EC: jpeg_read_header (jdapimin.c:261)
+==7021==    by 0x10A2D6: main (harness22_smoothing.c:12)
+==7021== 
+==7021== Conditional jump or move depends on uninitialised value(s)
+==7021==    at 0x1283CB: decompress_smooth_data (jdcoefct.c:691)
+==7021==    by 0x13295D: process_data_context_main (jdmainct.c:338)
+==7021==    by 0x10B7BB: jpeg_read_scanlines (jdapistd.c:287)
+==7021==    by 0x10A37A: main (harness22_smoothing.c:20)
+==7021==  Uninitialised value was created by a heap allocation
+==7021==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==7021==    by 0x122EDB: jpeg_get_small (jmemnobs.c:39)
+==7021==    by 0x1216BD: alloc_small (jmemmgr.c:318)
+==7021==    by 0x10D9C3: get_sof (jdmarker.c:278)
+==7021==    by 0x1109E4: read_markers (jdmarker.c:998)
+==7021==    by 0x10D185: consume_markers (jdinput.c:323)
+==7021==    by 0x10AAF0: jpeg_consume_input (jdapimin.c:313)
+==7021==    by 0x10A9EC: jpeg_read_header (jdapimin.c:261)
+==7021==    by 0x10A2D6: main (harness22_smoothing.c:12)
+==7021== 
+input_scan_number = 1
+==7021== 
+==7021== HEAP SUMMARY:
+==7021==     in use at exit: 147,708 bytes in 13 blocks
+==7021==   total heap usage: 16 allocs, 3 frees, 156,372 bytes allocated
+==7021== 
+==7021== LEAK SUMMARY:
+==7021==    definitely lost: 168 bytes in 1 blocks
+==7021==    indirectly lost: 147,540 bytes in 12 blocks
+==7021==      possibly lost: 0 bytes in 0 blocks
+==7021==    still reachable: 0 bytes in 0 blocks
+==7021==         suppressed: 0 bytes in 0 blocks
+==7021== Rerun with --leak-check=full to see details of leaked memory
+==7021== 
+==7021== For lists of detected and suppressed errors, rerun with: -s
+==7021== ERROR SUMMARY: 3842 errors from 6 contexts (suppressed: 0 from 0)
