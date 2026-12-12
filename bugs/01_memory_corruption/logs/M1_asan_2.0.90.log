@@ -1,0 +1,123 @@
+AFL++ discovered crash: id:000000,sig:06,src:000001,time:28015,execs:13039,op:havoc,rep:4
+$ /workspace/libjpeg-turbo-2.0.90/build-asan/djpeg -debug -outfile /dev/null /workspace/evidence/tv2/afl_found_crash.jpg
+libjpeg-turbo version 2.0.90 (build 20261107)
+Copyright (C) 2009-2020 D. R. Commander
+Copyright (C) 2015, 2020 Google, Inc.
+Copyright (C) 2019-2020 Arm Limited
+Copyright (C) 2015-2016, 2018 Matthieu Darbois
+Copyright (C) 2011-2016 Siarhei Siamashka
+Copyright (C) 2015 Intel Corporation
+Copyright (C) 2013-2014 Linaro Limited
+Copyright (C) 2013-2014 MIPS Technologies, Inc.
+Copyright (C) 2009, 2012 Pierre Ossman for Cendio AB
+Copyright (C) 2009-2011 Nokia Corporation and/or its subsidiary(-ies)
+Copyright (C) 1999-2006 MIYASAKA Masaru
+Copyright (C) 1991-2020 Thomas G. Lane, Guido Vollbeding
+
+Emulating The Independent JPEG Group's software, version 6b  27-Mar-1998
+
+Start of Image
+JFIF APP0 marker: version 1.01, density 1x1  0
+Define Quantization Table 0  precision 0
+Define Quantization Table 1  precision 0
+Start Of Frame 0xc2: width=1, height=65491, components=3
+    Component 1: 2hx2v q=0
+    Component 2: 1hx1v q=1
+    Component 3: 1hx1v q=1
+Define Huffman Table 0x00
+Define Huffman Table 0x01
+Start Of Scan: 3 components
+    Component 1: dc=0 ac=0
+    Component 2: dc=1 ac=0
+    Component 3: dc=1 ac=0
+  Ss=0, Se=0, Ah=0, Al=1
+Corrupt JPEG data: premature end of data segment
+Define Huffman Table 0x10
+Start Of Scan: 1 components
+    Component 1: dc=0 ac=0
+  Ss=1, Se=5, Ah=0, Al=2
+Define Huffman Table 0x11
+Start Of Scan: 1 components
+    Component 3: dc=0 ac=1
+  Ss=1, Se=63, Ah=0, Al=1
+Define Huffman Table 0x11
+Start Of Scan: 1 components
+    Component 1: dc=0 ac=0
+  Ss=6, Se=31, Ah=0, Al=2
+Define Huffman Table 0x10
+Start Of Scan: 1 components
+    Component 1: dc=0 ac=0
+  Ss=1, Se=63, Ah=2, Al=1
+Start Of Scan: 3 components
+    Component 1: dc=0 ac=0
+    Component 2: dc=0 ac=0
+    Component 3: dc=0 ac=0
+  Ss=0, Se=0, Ah=1, Al=0
+Define Huffman Table 0x11
+Start Of Scan: 1 components
+    Component 3: dc=0 ac=1
+  Ss=1, Se=63, Ah=1, Al=0
+Define Huffman Table 0x11
+Define Huffman Table 0x10
+Start Of Scan: 1 components
+    Component 1: dc=0 ac=0
+  Ss=1, Se=63, Ah=1, Al=0
+End Of Image
+=================================================================
+==14==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7b688f3ff798 at pc 0x58c827116927 bp 0x7ffccea68220 sp 0x7ffccea68218
+READ of size 2 at 0x7b688f3ff798 thread T0
+    #0 0x58c827116926 in decompress_smooth_data /workspace/libjpeg-turbo-2.0.90/jdcoefct.c:595:23
+    #1 0x58c827153d0d in process_data_simple_main /workspace/libjpeg-turbo-2.0.90/jdmainct.c:300:10
+    #2 0x58c82703bbb5 in jpeg_read_scanlines /workspace/libjpeg-turbo-2.0.90/jdapistd.c:287:3
+    #3 0x58c8270018aa in main /workspace/libjpeg-turbo-2.0.90/djpeg.c:810:23
+    #4 0x7b688fd4bd8f in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+    #5 0x7b688fd4be3f in __libc_start_main csu/../csu/libc-start.c:392:3
+    #6 0x58c826f43394 in _start (/workspace/libjpeg-turbo-2.0.90/build-asan/djpeg-static+0x10b394) (BuildId: ab5e5457349a5aa5d01719f7af18d3d201342c3b)
+
+0x7b688f3ff798 is located 121 bytes to the right of 524063-byte region [0x7b688f37f800,0x7b688f3ff71f)
+allocated by thread T0 here:
+    #0 0x58c826fc61de in __interceptor_malloc (/workspace/libjpeg-turbo-2.0.90/build-asan/djpeg-static+0x18e1de) (BuildId: ab5e5457349a5aa5d01719f7af18d3d201342c3b)
+    #1 0x58c8270f3e3b in jpeg_get_large /workspace/libjpeg-turbo-2.0.90/jmemnobs.c:56:18
+    #2 0x58c8270e9f67 in alloc_large /workspace/libjpeg-turbo-2.0.90/jmemmgr.c:391:29
+    #3 0x58c8270ead32 in alloc_barray /workspace/libjpeg-turbo-2.0.90/jmemmgr.c:527:28
+    #4 0x58c8270ed89c in realize_virt_arrays /workspace/libjpeg-turbo-2.0.90/jmemmgr.c:741:26
+    #5 0x58c82707b207 in master_selection /workspace/libjpeg-turbo-2.0.90/jdmaster.c:561:3
+    #6 0x58c82707b207 in jinit_master_decompress /workspace/libjpeg-turbo-2.0.90/jdmaster.c:725:3
+    #7 0x58c827037b15 in jpeg_start_decompress /workspace/libjpeg-turbo-2.0.90/jdapistd.c:49:5
+    #8 0x58c82700176b in main /workspace/libjpeg-turbo-2.0.90/djpeg.c:713:9
+    #9 0x7b688fd4bd8f in __libc_start_call_main csu/../sysdeps/nptl/libc_start_call_main.h:58:16
+
+SUMMARY: AddressSanitizer: heap-buffer-overflow /workspace/libjpeg-turbo-2.0.90/jdcoefct.c:595:23 in decompress_smooth_data
+Shadow bytes around the buggy address:
+  0x0f6d91e77ea0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0f6d91e77eb0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0f6d91e77ec0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0f6d91e77ed0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+  0x0f6d91e77ee0: 00 00 00 07 fa fa fa fa fa fa fa fa fa fa fa fa
+=>0x0f6d91e77ef0: fa fa fa[fa]fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0f6d91e77f00: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0f6d91e77f10: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0f6d91e77f20: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0f6d91e77f30: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+  0x0f6d91e77f40: fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa fa
+Shadow byte legend (one shadow byte represents 8 application bytes):
+  Addressable:           00
+  Partially addressable: 01 02 03 04 05 06 07 
+  Heap left redzone:       fa
+  Freed heap region:       fd
+  Stack left redzone:      f1
+  Stack mid redzone:       f2
+  Stack right redzone:     f3
+  Stack after return:      f5
+  Stack use after scope:   f8
+  Global redzone:          f9
+  Global init order:       f6
+  Poisoned by user:        f7
+  Container overflow:      fc
+  Array cookie:            ac
+  Intra object redzone:    bb
+  ASan internal:           fe
+  Left alloca redzone:     ca
+  Right alloca redzone:    cb
+==14==ABORTING
+Exit code: 1

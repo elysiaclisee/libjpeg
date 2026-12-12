@@ -1,0 +1,149 @@
+=== ESBMC VERSION ===
+ESBMC version 8.8.0 64-bit x86_64 linux
+
+=== [1] TARGETED FUNCTION HARNESS 1: A4 tjBufSize() (turbojpeg.c:505) ===
+Target: 64-bit little-endian x86_64-unknown-linux with esbmclibc
+Parsing /tmp/esbmc_work/esbmc_a4_tjbufsize.c
+Converting
+Generating GOTO Program
+GOTO program creation time: 0.347s
+GOTO program processing time: 0.001s
+Starting Bounded Model Checking
+Symex completed in: 0.003s (37 assignments)
+Caching time: 0.000s (removed 1 assertions)
+Slicing time: 0.000s (removed 21 assignments)
+Generated 8 VCC(s), 7 remaining after simplification (15 assignments)
+No solver specified; defaulting to bitwuzla
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.001s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.020s
+Building error trace
+
+[Counterexample]
+
+
+State 1 file /tmp/esbmc_work/esbmc_a4_tjbufsize.c line 16 column 5 function main thread 0
+----------------------------------------------------
+  w = 65492 (00000000 00000000 11111111 11010100)
+
+State 2 file /tmp/esbmc_work/esbmc_a4_tjbufsize.c line 17 column 5 function main thread 0
+----------------------------------------------------
+  h = 65476 (00000000 00000000 11111111 11000100)
+
+State 8 file /tmp/esbmc_work/esbmc_a4_tjbufsize.c line 11 column 5 function tjBufSize_model thread 0
+----------------------------------------------------
+Violated property:
+  file /tmp/esbmc_work/esbmc_a4_tjbufsize.c line 11 column 5 function tjBufSize_model
+  arithmetic overflow on mul
+  CWE: CWE-190, CWE-191
+  !overflow("*", (width + mcuw) - 1 & ~(mcuw - 1), (height + mcuh) - 1 & ~(mcuh - 1))
+
+
+** Results:
+/tmp/esbmc_work/esbmc_a4_tjbufsize.c, function tjBufSize_model
+  NOT CHECKED  [tjBufSize_model.arithmetic-overflow.1]  line  8  arithmetic overflow on neg
+  NOT CHECKED  [tjBufSize_model.arithmetic-overflow.2]  line 11  arithmetic overflow on add [!overflow("+", width, mcuw)]
+  NOT CHECKED  [tjBufSize_model.arithmetic-overflow.3]  line 11  arithmetic overflow on add [!overflow("+", height, mcuh)]
+  FAILED       [tjBufSize_model.arithmetic-overflow.4]  line 11  arithmetic overflow on mul
+  NOT CHECKED  [tjBufSize_model.arithmetic-overflow.5]  line 11  arithmetic overflow on sub [!overflow("-", width + mcuw, 1)]
+  NOT CHECKED  [tjBufSize_model.arithmetic-overflow.6]  line 11  arithmetic overflow on sub [!overflow("-", mcuw, 1)]
+  NOT CHECKED  [tjBufSize_model.arithmetic-overflow.7]  line 11  arithmetic overflow on sub [!overflow("-", height + mcuh, 1)]
+  NOT CHECKED  [tjBufSize_model.arithmetic-overflow.8]  line 11  arithmetic overflow on sub [!overflow("-", mcuh, 1)]
+
+** 1 of 8 properties failed, 7 not checked
+   (this mode stops at the first violation; use --multi-property for a verdict on every property)
+
+VERIFICATION FAILED
+ESBMC version 8.8.0 64-bit x86_64 linux
+TEST1_EXIT=1 TEST1_SEC=0s
+
+=== [2] TARGETED FUNCTION HARNESS 2: M11 xformtypes[op] (turbojpeg.c:1934) ===
+Target: 64-bit little-endian x86_64-unknown-linux with esbmclibc
+Parsing /tmp/esbmc_work/esbmc_m11_xformtypes.c
+Converting
+Generating GOTO Program
+GOTO program creation time: 0.272s
+GOTO program processing time: 0.000s
+Starting Bounded Model Checking
+Symex completed in: 0.000s (21 assignments)
+Caching time: 0.000s (removed 0 assertions)
+Slicing time: 0.000s (removed 15 assignments)
+Generated 2 VCC(s), 2 remaining after simplification (6 assignments)
+No solver specified; defaulting to bitwuzla
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+Encoding to solver time: 0.000s
+Solving with solver Bitwuzla 0.9.0
+Runtime decision procedure: 0.002s
+Building error trace
+
+[Counterexample]
+
+
+State 1 file /tmp/esbmc_work/esbmc_m11_xformtypes.c line 6 column 5 function main thread 0
+----------------------------------------------------
+  op = 16 (00000000 00000000 00000000 00010000)
+
+State 3 file /tmp/esbmc_work/esbmc_m11_xformtypes.c line 9 column 5 function main thread 0
+----------------------------------------------------
+Violated property:
+  file /tmp/esbmc_work/esbmc_m11_xformtypes.c line 9 column 5 function main
+  array bounds violated: array `xformtypes' upper bound
+  CWE: CWE-121, CWE-125, CWE-129, CWE-131, CWE-193, CWE-787
+  (signed long int)op < 8
+
+
+** Results:
+/tmp/esbmc_work/esbmc_m11_xformtypes.c, function main
+  NOT CHECKED  [main.array-bounds-violated.1]  line 9  array bounds violated: array `xformtypes' lower bound
+  FAILED       [main.array-bounds-violated.2]  line 9  array bounds violated: array `xformtypes' upper bound
+
+** 1 of 2 properties failed, 1 not checked
+   (this mode stops at the first violation; use --multi-property for a verdict on every property)
+
+VERIFICATION FAILED
+ESBMC version 8.8.0 64-bit x86_64 linux
+TEST2_EXIT=1 TEST2_SEC=0s
+
+=== [3] FULL CLI DECODER SCALABILITY TEST: djpeg.c (30s timeout) ===
+WARNING: no body for function jpeg_read_scanlines
+No target candidate for function call *dest_mgr->put_pixel_rows
+Unwinding loop 26 iteration 2   file /workspace/libjpeg-turbo-2.0.90/djpeg.c line 789 column 5 function main
+WARNING: no body for function jpeg_read_scanlines
+No target candidate for function call *dest_mgr->put_pixel_rows
+Unwinding loop 26 iteration 3   file /workspace/libjpeg-turbo-2.0.90/djpeg.c line 789 column 5 function main
+WARNING: no body for function jpeg_read_scanlines
+No target candidate for function call *dest_mgr->put_pixel_rows
+Unwinding loop 26 iteration 4   file /workspace/libjpeg-turbo-2.0.90/djpeg.c line 789 column 5 function main
+WARNING: no body for function jpeg_read_scanlines
+No target candidate for function call *dest_mgr->put_pixel_rows
+Not unwinding loop 26 iteration 5   file /workspace/libjpeg-turbo-2.0.90/djpeg.c line 789 column 5 function main
+WARNING: no body for function jpeg_skip_scanlines
+No target candidate for function call *dest_mgr->start_output
+WARNING: no body for function jpeg_read_scanlines
+No target candidate for function call *dest_mgr->put_pixel_rows
+Unwinding loop 27 iteration 1   file /workspace/libjpeg-turbo-2.0.90/djpeg.c line 809 column 5 function main
+WARNING: no body for function jpeg_read_scanlines
+No target candidate for function call *dest_mgr->put_pixel_rows
+Unwinding loop 27 iteration 2   file /workspace/libjpeg-turbo-2.0.90/djpeg.c line 809 column 5 function main
+WARNING: no body for function jpeg_read_scanlines
+No target candidate for function call *dest_mgr->put_pixel_rows
+Unwinding loop 27 iteration 3   file /workspace/libjpeg-turbo-2.0.90/djpeg.c line 809 column 5 function main
+WARNING: no body for function jpeg_read_scanlines
+No target candidate for function call *dest_mgr->put_pixel_rows
+Unwinding loop 27 iteration 4   file /workspace/libjpeg-turbo-2.0.90/djpeg.c line 809 column 5 function main
+WARNING: no body for function jpeg_read_scanlines
+No target candidate for function call *dest_mgr->put_pixel_rows
+Not unwinding loop 27 iteration 5   file /workspace/libjpeg-turbo-2.0.90/djpeg.c line 809 column 5 function main
+WARNING: no body for function jpeg_read_icc_profile
+No target candidate for function call *dest_mgr->finish_output
+WARNING: no body for function jpeg_finish_decompress
+WARNING: no body for function jpeg_destroy_decompress
+WARNING: no body for function end_progress_monitor
+Symex completed in: 1.451s (23632 assignments)
+Caching time: 0.013s (removed 94 assertions)
+Slicing time: 0.150s (removed 10082 assignments)
+Generated 6398 VCC(s), 2261 remaining after simplification (13456 assignments)
+No solver specified; defaulting to bitwuzla
+Encoding remaining VCC(s) using bit-vector/floating-point arithmetic
+TEST3_EXIT=124 TEST3_SEC=35s

@@ -1,0 +1,712 @@
+In file included from /workspace/libjpeg-turbo-2.0.90/jpeglib.h:31,
+                 from /workspace/libjpeg-turbo-2.0.90/jdatadst.c:23:
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c: In function 'empty_mem_output_buffer':
+/workspace/libjpeg-turbo-2.0.90/jmorecfg.h:213:17: warning: leak of 'nextbuffer' [CWE-401] [-Wanalyzer-malloc-leak]
+  213 | #define TRUE    1
+      |                 ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:156:10: note: in expansion of macro 'TRUE'
+  156 |   return TRUE;
+      |          ^~~~
+  'empty_mem_output_buffer': events 1-3
+    |
+    |  139 |   nextbuffer = (JOCTET *)malloc(nextsize);
+    |      |                          ^~~~~~~~~~~~~~~~
+    |      |                          |
+    |      |                          (1) allocated here
+    |  140 | 
+    |  141 |   if (nextbuffer == NULL)
+    |      |      ~                    
+    |      |      |
+    |      |      (2) assuming 'nextbuffer' is non-NULL
+    |      |      (3) following 'false' branch (when 'nextbuffer' is non-NULL)...
+    |
+  'empty_mem_output_buffer': event 4
+    |
+    |/workspace/libjpeg-turbo-2.0.90/jinclude.h:75:3:
+    |   75 |   memcpy((void *)(dest), (const void *)(src), (size_t)(size))
+    |      |   ^~~~~~
+    |      |   |
+    |      |   (4) ...to here
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:144:3: note: in expansion of macro 'MEMCOPY'
+    |  144 |   MEMCOPY(nextbuffer, dest->buffer, dest->bufsize);
+    |      |   ^~~~~~~
+    |
+  'empty_mem_output_buffer': event 5
+    |
+    |/workspace/libjpeg-turbo-2.0.90/jmorecfg.h:213:17:
+    |  213 | #define TRUE    1
+    |      |                 ^
+    |      |                 |
+    |      |                 (5) 'nextbuffer' leaks here; was allocated at (1)
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:156:10: note: in expansion of macro 'TRUE'
+    |  156 |   return TRUE;
+    |      |          ^~~~
+    |
+In file included from /workspace/libjpeg-turbo-2.0.90/jpeglib.h:31,
+                 from /workspace/libjpeg-turbo-2.0.90/jdatadst.c:23:
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c: In function 'empty_mem_output_buffer':
+/workspace/libjpeg-turbo-2.0.90/jmorecfg.h:213:17: warning: leak of 'nextbuffer' [CWE-401] [-Wanalyzer-malloc-leak]
+  213 | #define TRUE    1
+      |                 ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:156:10: note: in expansion of macro 'TRUE'
+  156 |   return TRUE;
+      |          ^~~~
+  'empty_mem_output_buffer': events 1-3
+    |
+    |  139 |   nextbuffer = (JOCTET *)malloc(nextsize);
+    |      |                          ^~~~~~~~~~~~~~~~
+    |      |                          |
+    |      |                          (1) allocated here
+    |  140 | 
+    |  141 |   if (nextbuffer == NULL)
+    |      |      ~                    
+    |      |      |
+    |      |      (2) assuming 'nextbuffer' is non-NULL
+    |      |      (3) following 'false' branch (when 'nextbuffer' is non-NULL)...
+    |
+  'empty_mem_output_buffer': event 4
+    |
+    |/workspace/libjpeg-turbo-2.0.90/jinclude.h:75:3:
+    |   75 |   memcpy((void *)(dest), (const void *)(src), (size_t)(size))
+    |      |   ^~~~~~
+    |      |   |
+    |      |   (4) ...to here
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:144:3: note: in expansion of macro 'MEMCOPY'
+    |  144 |   MEMCOPY(nextbuffer, dest->buffer, dest->bufsize);
+    |      |   ^~~~~~~
+    |
+  'empty_mem_output_buffer': event 5
+    |
+    |/workspace/libjpeg-turbo-2.0.90/jmorecfg.h:213:17:
+    |  213 | #define TRUE    1
+    |      |                 ^
+    |      |                 |
+    |      |                 (5) 'nextbuffer' leaks here; was allocated at (1)
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:156:10: note: in expansion of macro 'TRUE'
+    |  156 |   return TRUE;
+    |      |          ^~~~
+    |
+In function 'free_pool':
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1032:20: warning: dereference of NULL 'lhdr_ptr' [CWE-476] [-Wanalyzer-null-dereference]
+ 1032 |     large_pool_ptr next_lhdr_ptr = lhdr_ptr->next;
+      |                    ^~~~~~~~~~~~~
+  'self_destruct': event 1
+    |
+    | 1062 | self_destruct(j_common_ptr cinfo)
+    |      | ^~~~~~~~~~~~~
+    |      | |
+    |      | (1) entry to 'self_destruct'
+    |
+  'self_destruct': events 2-4
+    |
+    | 1070 |   for (pool = JPOOL_NUMPOOLS - 1; pool >= JPOOL_PERMANENT; pool--) {
+    | 1071 |     free_pool(cinfo, pool);
+    |      |     ~~~~~~~~~~~~~~~~~~~~~~              
+    |      |     |
+    |      |     (3) ...to here
+    |      |     (4) calling 'free_pool' from 'self_destruct'
+    |
+    +--> 'free_pool': events 5-9
+           |
+           |  991 | free_pool(j_common_ptr cinfo, int pool_id)
+           |      | ^~~~~~~~~
+           |      | |
+           |      | (5) entry to 'free_pool'
+           |......
+           |  998 |   if (pool_id < 0 || pool_id >= JPOOL_NUMPOOLS)
+           |      |      ~
+           |      |      |
+           |      |      (6) following 'false' branch...
+           |......
+           | 1007 |   if (pool_id == JPOOL_IMAGE) {
+           |      |   ~~ ~
+           |      |   |  |
+           |      |   |  (8) following 'true' branch (when 'pool_id == 1')...
+           |      |   (7) ...to here
+           | 1008 |     jvirt_sarray_ptr sptr;
+           |      |     ~~~~~~~~~~~~~~~~
+           |      |     |
+           |      |     (9) ...to here
+           |
+    <------+
+    |
+  'self_destruct': event 10
+    |
+    | 1071 |     free_pool(cinfo, pool);
+    |      |     ^~~~~~~~~~~~~~~~~~~~~~
+    |      |     |
+    |      |     (10) returning to 'self_destruct' from 'free_pool'
+    |
+  'self_destruct': events 11-13
+    |
+    | 1070 |   for (pool = JPOOL_NUMPOOLS - 1; pool >= JPOOL_PERMANENT; pool--) {
+    | 1071 |     free_pool(cinfo, pool);
+    |      |     ~~~~~~~~~~~~~~~~~~~~~~              
+    |      |     |
+    |      |     (12) ...to here
+    |      |     (13) calling 'free_pool' from 'self_destruct'
+    |
+    +--> 'free_pool': event 14
+           |
+           |  991 | free_pool(j_common_ptr cinfo, int pool_id)
+           |      | ^~~~~~~~~
+           |      | |
+           |      | (14) entry to 'free_pool'
+           |
+         'free_pool': event 15
+           |
+           | 1029 |   mem->large_list[pool_id] = NULL;
+           |      |                            ^
+           |      |                            |
+           |      |                            (15) 'lhdr_ptr' is NULL
+           |
+         'free_pool': event 16
+           |
+           | 1029 |   mem->large_list[pool_id] = NULL;
+           |      |                            ^
+           |      |                            |
+           |      |                            (16) 'lhdr_ptr' is NULL
+           |
+         'free_pool': event 17
+           |
+           | 1029 |   mem->large_list[pool_id] = NULL;
+           |      |                            ^
+           |      |                            |
+           |      |                            (17) 'lhdr_ptr' is NULL
+           |
+         'free_pool': events 18-20
+           |
+           | 1031 |   while (lhdr_ptr != NULL) {
+           |      |                   ^
+           |      |                   |
+           |      |                   (18) following 'true' branch (when 'lhdr_ptr' is non-NULL)...
+           | 1032 |     large_pool_ptr next_lhdr_ptr = lhdr_ptr->next;
+           |      |     ~~~~~~~~~~~~~~ ~~~~~~~~~~~~~
+           |      |     |              |
+           |      |     |              (20) dereference of NULL 'lhdr_ptr'
+           |      |     (19) ...to here
+           |
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1046:20: warning: dereference of NULL 'shdr_ptr' [CWE-476] [-Wanalyzer-null-dereference]
+ 1046 |     small_pool_ptr next_shdr_ptr = shdr_ptr->next;
+      |                    ^~~~~~~~~~~~~
+  'self_destruct': event 1
+    |
+    | 1062 | self_destruct(j_common_ptr cinfo)
+    |      | ^~~~~~~~~~~~~
+    |      | |
+    |      | (1) entry to 'self_destruct'
+    |
+  'self_destruct': events 2-4
+    |
+    | 1070 |   for (pool = JPOOL_NUMPOOLS - 1; pool >= JPOOL_PERMANENT; pool--) {
+    | 1071 |     free_pool(cinfo, pool);
+    |      |     ~~~~~~~~~~~~~~~~~~~~~~              
+    |      |     |
+    |      |     (3) ...to here
+    |      |     (4) calling 'free_pool' from 'self_destruct'
+    |
+    +--> 'free_pool': events 5-9
+           |
+           |  991 | free_pool(j_common_ptr cinfo, int pool_id)
+           |      | ^~~~~~~~~
+           |      | |
+           |      | (5) entry to 'free_pool'
+           |......
+           |  998 |   if (pool_id < 0 || pool_id >= JPOOL_NUMPOOLS)
+           |      |      ~
+           |      |      |
+           |      |      (6) following 'false' branch...
+           |......
+           | 1007 |   if (pool_id == JPOOL_IMAGE) {
+           |      |   ~~ ~
+           |      |   |  |
+           |      |   |  (8) following 'true' branch (when 'pool_id == 1')...
+           |      |   (7) ...to here
+           | 1008 |     jvirt_sarray_ptr sptr;
+           |      |     ~~~~~~~~~~~~~~~~
+           |      |     |
+           |      |     (9) ...to here
+           |
+    <------+
+    |
+  'self_destruct': event 10
+    |
+    | 1071 |     free_pool(cinfo, pool);
+    |      |     ^~~~~~~~~~~~~~~~~~~~~~
+    |      |     |
+    |      |     (10) returning to 'self_destruct' from 'free_pool'
+    |
+  'self_destruct': events 11-13
+    |
+    | 1070 |   for (pool = JPOOL_NUMPOOLS - 1; pool >= JPOOL_PERMANENT; pool--) {
+    | 1071 |     free_pool(cinfo, pool);
+    |      |     ~~~~~~~~~~~~~~~~~~~~~~              
+    |      |     |
+    |      |     (12) ...to here
+    |      |     (13) calling 'free_pool' from 'self_destruct'
+    |
+    +--> 'free_pool': event 14
+           |
+           |  991 | free_pool(j_common_ptr cinfo, int pool_id)
+           |      | ^~~~~~~~~
+           |      | |
+           |      | (14) entry to 'free_pool'
+           |
+         'free_pool': event 15
+           |
+           | 1043 |   mem->small_list[pool_id] = NULL;
+           |      |                            ^
+           |      |                            |
+           |      |                            (15) 'shdr_ptr' is NULL
+           |
+         'free_pool': event 16
+           |
+           | 1043 |   mem->small_list[pool_id] = NULL;
+           |      |                            ^
+           |      |                            |
+           |      |                            (16) 'shdr_ptr' is NULL
+           |
+         'free_pool': event 17
+           |
+           | 1043 |   mem->small_list[pool_id] = NULL;
+           |      |                            ^
+           |      |                            |
+           |      |                            (17) 'shdr_ptr' is NULL
+           |
+         'free_pool': events 18-20
+           |
+           | 1045 |   while (shdr_ptr != NULL) {
+           |      |                   ^
+           |      |                   |
+           |      |                   (18) following 'true' branch (when 'shdr_ptr' is non-NULL)...
+           | 1046 |     small_pool_ptr next_shdr_ptr = shdr_ptr->next;
+           |      |     ~~~~~~~~~~~~~~ ~~~~~~~~~~~~~
+           |      |     |              |
+           |      |     |              (20) dereference of NULL 'shdr_ptr'
+           |      |     (19) ...to here
+           |
+In function 'free_pool':
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1032:20: warning: dereference of NULL 'lhdr_ptr' [CWE-476] [-Wanalyzer-null-dereference]
+ 1032 |     large_pool_ptr next_lhdr_ptr = lhdr_ptr->next;
+      |                    ^~~~~~~~~~~~~
+  'self_destruct': event 1
+    |
+    | 1062 | self_destruct(j_common_ptr cinfo)
+    |      | ^~~~~~~~~~~~~
+    |      | |
+    |      | (1) entry to 'self_destruct'
+    |
+  'self_destruct': events 2-4
+    |
+    | 1070 |   for (pool = JPOOL_NUMPOOLS - 1; pool >= JPOOL_PERMANENT; pool--) {
+    | 1071 |     free_pool(cinfo, pool);
+    |      |     ~~~~~~~~~~~~~~~~~~~~~~              
+    |      |     |
+    |      |     (3) ...to here
+    |      |     (4) calling 'free_pool' from 'self_destruct'
+    |
+    +--> 'free_pool': events 5-9
+           |
+           |  991 | free_pool(j_common_ptr cinfo, int pool_id)
+           |      | ^~~~~~~~~
+           |      | |
+           |      | (5) entry to 'free_pool'
+           |......
+           |  998 |   if (pool_id < 0 || pool_id >= JPOOL_NUMPOOLS)
+           |      |      ~
+           |      |      |
+           |      |      (6) following 'false' branch...
+           |......
+           | 1007 |   if (pool_id == JPOOL_IMAGE) {
+           |      |   ~~ ~
+           |      |   |  |
+           |      |   |  (8) following 'true' branch (when 'pool_id == 1')...
+           |      |   (7) ...to here
+           | 1008 |     jvirt_sarray_ptr sptr;
+           |      |     ~~~~~~~~~~~~~~~~
+           |      |     |
+           |      |     (9) ...to here
+           |
+    <------+
+    |
+  'self_destruct': event 10
+    |
+    | 1071 |     free_pool(cinfo, pool);
+    |      |     ^~~~~~~~~~~~~~~~~~~~~~
+    |      |     |
+    |      |     (10) returning to 'self_destruct' from 'free_pool'
+    |
+  'self_destruct': events 11-13
+    |
+    | 1070 |   for (pool = JPOOL_NUMPOOLS - 1; pool >= JPOOL_PERMANENT; pool--) {
+    | 1071 |     free_pool(cinfo, pool);
+    |      |     ~~~~~~~~~~~~~~~~~~~~~~              
+    |      |     |
+    |      |     (12) ...to here
+    |      |     (13) calling 'free_pool' from 'self_destruct'
+    |
+    +--> 'free_pool': event 14
+           |
+           |  991 | free_pool(j_common_ptr cinfo, int pool_id)
+           |      | ^~~~~~~~~
+           |      | |
+           |      | (14) entry to 'free_pool'
+           |
+         'free_pool': event 15
+           |
+           | 1029 |   mem->large_list[pool_id] = NULL;
+           |      |                            ^
+           |      |                            |
+           |      |                            (15) 'lhdr_ptr' is NULL
+           |
+         'free_pool': event 16
+           |
+           | 1029 |   mem->large_list[pool_id] = NULL;
+           |      |                            ^
+           |      |                            |
+           |      |                            (16) 'lhdr_ptr' is NULL
+           |
+         'free_pool': event 17
+           |
+           | 1029 |   mem->large_list[pool_id] = NULL;
+           |      |                            ^
+           |      |                            |
+           |      |                            (17) 'lhdr_ptr' is NULL
+           |
+         'free_pool': events 18-20
+           |
+           | 1031 |   while (lhdr_ptr != NULL) {
+           |      |                   ^
+           |      |                   |
+           |      |                   (18) following 'true' branch (when 'lhdr_ptr' is non-NULL)...
+           | 1032 |     large_pool_ptr next_lhdr_ptr = lhdr_ptr->next;
+           |      |     ~~~~~~~~~~~~~~ ~~~~~~~~~~~~~
+           |      |     |              |
+           |      |     |              (20) dereference of NULL 'lhdr_ptr'
+           |      |     (19) ...to here
+           |
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1046:20: warning: dereference of NULL 'shdr_ptr' [CWE-476] [-Wanalyzer-null-dereference]
+ 1046 |     small_pool_ptr next_shdr_ptr = shdr_ptr->next;
+      |                    ^~~~~~~~~~~~~
+  'self_destruct': event 1
+    |
+    | 1062 | self_destruct(j_common_ptr cinfo)
+    |      | ^~~~~~~~~~~~~
+    |      | |
+    |      | (1) entry to 'self_destruct'
+    |
+  'self_destruct': events 2-4
+    |
+    | 1070 |   for (pool = JPOOL_NUMPOOLS - 1; pool >= JPOOL_PERMANENT; pool--) {
+    | 1071 |     free_pool(cinfo, pool);
+    |      |     ~~~~~~~~~~~~~~~~~~~~~~              
+    |      |     |
+    |      |     (3) ...to here
+    |      |     (4) calling 'free_pool' from 'self_destruct'
+    |
+    +--> 'free_pool': events 5-9
+           |
+           |  991 | free_pool(j_common_ptr cinfo, int pool_id)
+           |      | ^~~~~~~~~
+           |      | |
+           |      | (5) entry to 'free_pool'
+           |......
+           |  998 |   if (pool_id < 0 || pool_id >= JPOOL_NUMPOOLS)
+           |      |      ~
+           |      |      |
+           |      |      (6) following 'false' branch...
+           |......
+           | 1007 |   if (pool_id == JPOOL_IMAGE) {
+           |      |   ~~ ~
+           |      |   |  |
+           |      |   |  (8) following 'true' branch (when 'pool_id == 1')...
+           |      |   (7) ...to here
+           | 1008 |     jvirt_sarray_ptr sptr;
+           |      |     ~~~~~~~~~~~~~~~~
+           |      |     |
+           |      |     (9) ...to here
+           |
+    <------+
+    |
+  'self_destruct': event 10
+    |
+    | 1071 |     free_pool(cinfo, pool);
+    |      |     ^~~~~~~~~~~~~~~~~~~~~~
+    |      |     |
+    |      |     (10) returning to 'self_destruct' from 'free_pool'
+    |
+  'self_destruct': events 11-13
+    |
+    | 1070 |   for (pool = JPOOL_NUMPOOLS - 1; pool >= JPOOL_PERMANENT; pool--) {
+    | 1071 |     free_pool(cinfo, pool);
+    |      |     ~~~~~~~~~~~~~~~~~~~~~~              
+    |      |     |
+    |      |     (12) ...to here
+    |      |     (13) calling 'free_pool' from 'self_destruct'
+    |
+    +--> 'free_pool': event 14
+           |
+           |  991 | free_pool(j_common_ptr cinfo, int pool_id)
+           |      | ^~~~~~~~~
+           |      | |
+           |      | (14) entry to 'free_pool'
+           |
+         'free_pool': event 15
+           |
+           | 1043 |   mem->small_list[pool_id] = NULL;
+           |      |                            ^
+           |      |                            |
+           |      |                            (15) 'shdr_ptr' is NULL
+           |
+         'free_pool': event 16
+           |
+           | 1043 |   mem->small_list[pool_id] = NULL;
+           |      |                            ^
+           |      |                            |
+           |      |                            (16) 'shdr_ptr' is NULL
+           |
+         'free_pool': event 17
+           |
+           | 1043 |   mem->small_list[pool_id] = NULL;
+           |      |                            ^
+           |      |                            |
+           |      |                            (17) 'shdr_ptr' is NULL
+           |
+         'free_pool': events 18-20
+           |
+           | 1045 |   while (shdr_ptr != NULL) {
+           |      |                   ^
+           |      |                   |
+           |      |                   (18) following 'true' branch (when 'shdr_ptr' is non-NULL)...
+           | 1046 |     small_pool_ptr next_shdr_ptr = shdr_ptr->next;
+           |      |     ~~~~~~~~~~~~~~ ~~~~~~~~~~~~~
+           |      |     |              |
+           |      |     |              (20) dereference of NULL 'shdr_ptr'
+           |      |     (19) ...to here
+           |
+In file included from /workspace/libjpeg-turbo-2.0.90/jpeglib.h:31,
+                 from /workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:23:
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c: In function 'empty_mem_output_buffer':
+/workspace/libjpeg-turbo-2.0.90/jmorecfg.h:213:17: warning: leak of 'nextbuffer' [CWE-401] [-Wanalyzer-malloc-leak]
+  213 | #define TRUE    1
+      |                 ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:116:10: note: in expansion of macro 'TRUE'
+  116 |   return TRUE;
+      |          ^~~~
+  'empty_mem_output_buffer': events 1-3
+    |
+    |   99 |   nextbuffer = (JOCTET *)malloc(nextsize);
+    |      |                          ^~~~~~~~~~~~~~~~
+    |      |                          |
+    |      |                          (1) allocated here
+    |  100 | 
+    |  101 |   if (nextbuffer == NULL)
+    |      |      ~                    
+    |      |      |
+    |      |      (2) assuming 'nextbuffer' is non-NULL
+    |      |      (3) following 'false' branch (when 'nextbuffer' is non-NULL)...
+    |
+  'empty_mem_output_buffer': event 4
+    |
+    |/workspace/libjpeg-turbo-2.0.90/jinclude.h:75:3:
+    |   75 |   memcpy((void *)(dest), (const void *)(src), (size_t)(size))
+    |      |   ^~~~~~
+    |      |   |
+    |      |   (4) ...to here
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:104:3: note: in expansion of macro 'MEMCOPY'
+    |  104 |   MEMCOPY(nextbuffer, dest->buffer, dest->bufsize);
+    |      |   ^~~~~~~
+    |
+  'empty_mem_output_buffer': event 5
+    |
+    |/workspace/libjpeg-turbo-2.0.90/jmorecfg.h:213:17:
+    |  213 | #define TRUE    1
+    |      |                 ^
+    |      |                 |
+    |      |                 (5) 'nextbuffer' leaks here; was allocated at (1)
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:116:10: note: in expansion of macro 'TRUE'
+    |  116 |   return TRUE;
+    |      |          ^~~~
+    |
+/workspace/libjpeg-turbo-2.0.90/cjpeg.c: In function 'main':
+/workspace/libjpeg-turbo-2.0.90/cjpeg.c:638:23: warning: dereference of NULL 'src_mgr' [CWE-476] [-Wanalyzer-null-dereference]
+  638 |   src_mgr->input_file = input_file;
+      |   ~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~
+  'main': events 1-2
+    |
+    |  506 | main(int argc, char **argv)
+    |      | ^~~~
+    |      | |
+    |      | (1) entry to 'main'
+    |......
+    |  554 |   file_index = parse_switches(&cinfo, argc, argv, 0, FALSE);
+    |      |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                |
+    |      |                (2) calling 'parse_switches' from 'main'
+    |
+    +--> 'parse_switches': events 3-5
+           |
+           |  216 | parse_switches(j_compress_ptr cinfo, int argc, char **argv,
+           |      | ^~~~~~~~~~~~~~
+           |      | |
+           |      | (3) entry to 'parse_switches'
+           |......
+           |  465 |   if (for_real) {
+           |      |      ~
+           |      |      |
+           |      |      (4) following 'false' branch (when 'for_real == 0')...
+           |......
+           |  497 |   return argn;                  /* return index of next arg (file name) */
+           |      |   ~~~~~~
+           |      |   |
+           |      |   (5) ...to here
+           |
+    <------+
+    |
+  'main': events 6-19
+    |
+    |  554 |   file_index = parse_switches(&cinfo, argc, argv, 0, FALSE);
+    |      |                ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                |
+    |      |                (6) returning to 'main' from 'parse_switches'
+    |......
+    |  576 |   if (file_index < argc - 1) {
+    |      |      ~          
+    |      |      |
+    |      |      (7) following 'false' branch...
+    |......
+    |  583 |   if (file_index < argc) {
+    |      |   ~~ ~          
+    |      |   |  |
+    |      |   |  (9) following 'false' branch (when 'argc <= file_index')...
+    |      |   (8) ...to here
+    |......
+    |  590 |     input_file = read_stdin();
+    |      |     ~~~~~~~~~~  
+    |      |     |
+    |      |     (10) ...to here
+    |......
+    |  594 |   if (outfilename != NULL) {
+    |      |      ~          
+    |      |      |
+    |      |      (11) following 'false' branch...
+    |......
+    |  599 |   } else if (!memdst) {
+    |      |          ~~ ~   
+    |      |          |  |
+    |      |          |  (13) following 'true' branch...
+    |      |          (12) ...to here
+    |  600 |     /* default output file is stdout */
+    |  601 |     output_file = write_stdout();
+    |      |     ~~~~~~~~~~~ 
+    |      |     |
+    |      |     (14) ...to here
+    |......
+    |  604 |   if (icc_filename != NULL) {
+    |      |      ~          
+    |      |      |
+    |      |      (15) following 'false' branch...
+    |......
+    |  631 |   if (report) {
+    |      |   ~~ ~          
+    |      |   |  |
+    |      |   |  (17) following 'false' branch...
+    |      |   (16) ...to here
+    |......
+    |  637 |   src_mgr = select_file_type(&cinfo, input_file);
+    |      |   ~~~~~~~   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |   |         |
+    |      |   |         (19) calling 'select_file_type' from 'main'
+    |      |   (18) ...to here
+    |
+    +--> 'select_file_type': events 20-24
+           |
+           |   90 | select_file_type(j_compress_ptr cinfo, FILE *infile)
+           |      | ^~~~~~~~~~~~~~~~
+           |      | |
+           |      | (20) entry to 'select_file_type'
+           |......
+           |   94 |   if (is_targa) {
+           |      |      ~
+           |      |      |
+           |      |      (21) following 'false' branch...
+           |......
+           |  102 |   if ((c = getc(infile)) == EOF)
+           |      |   ~~
+           |      |   |
+           |      |   (22) ...to here
+           |......
+           |  107 |   switch (c) {
+           |      |   ~~~~~~
+           |      |   |
+           |      |   (23) following 'default:' branch...
+           |......
+           |  124 |   default:
+           |      |   ~~~~~~~
+           |      |   |
+           |      |   (24) ...to here
+           |
+    <------+
+    |
+  'main': events 25-26
+    |
+    |  637 |   src_mgr = select_file_type(&cinfo, input_file);
+    |      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |             |
+    |      |             (25) return of NULL to 'main' from 'select_file_type'
+    |  638 |   src_mgr->input_file = input_file;
+    |      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                       |
+    |      |                       (26) dereference of NULL 'src_mgr'
+    |
+/workspace/libjpeg-turbo-2.0.90/djpeg.c: In function 'main':
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:710:25: warning: dereference of NULL 'dest_mgr' [CWE-476] [-Wanalyzer-null-dereference]
+  710 |   dest_mgr->output_file = output_file;
+      |   ~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+  'main': events 1-9
+    |
+    |  610 |   if (file_index < argc - 1) {
+    |      |      ^
+    |      |      |
+    |      |      (1) following 'false' branch...
+    |......
+    |  617 |   if (file_index < argc) {
+    |      |   ~~  
+    |      |   |
+    |      |   (2) ...to here
+    |......
+    |  628 |   if (outfilename != NULL) {
+    |      |      ~
+    |      |      |
+    |      |      (3) following 'false' branch...
+    |......
+    |  635 |     output_file = write_stdout();
+    |      |     ~~~~~~~~~~~
+    |      |     |
+    |      |     (4) ...to here
+    |......
+    |  646 |   if (memsrc) {
+    |      |      ~
+    |      |      |
+    |      |      (5) following 'false' branch...
+    |......
+    |  668 |     jpeg_stdio_src(&cinfo, input_file);
+    |      |     ~~~~~~~~~~~~~~
+    |      |     |
+    |      |     (6) ...to here
+    |......
+    |  679 |   switch (requested_fmt) {
+    |      |   ~~~~~~
+    |      |   |
+    |      |   (7) following 'default:' branch...
+    |......
+    |  706 |   default:
+    |      |   ~~~~~~~
+    |      |   |
+    |      |   (8) ...to here
+    |......
+    |  710 |   dest_mgr->output_file = output_file;
+    |      |   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    |      |                         |
+    |      |                         (9) dereference of NULL 'dest_mgr'
+    |

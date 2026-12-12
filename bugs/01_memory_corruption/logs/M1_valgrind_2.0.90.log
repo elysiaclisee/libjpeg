@@ -1,0 +1,161 @@
+$ valgrind --leak-check=yes --track-origins=yes /workspace/libjpeg-turbo-2.0.90/build-plain/djpeg -outfile /dev/null /workspace/evidence/tv2/poc_cve_2021_29390.jpg
+==1125== Memcheck, a memory error detector
+==1125== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==1125== Using Valgrind-3.18.1 and LibVEX; rerun with -h for copyright info
+==1125== Command: /workspace/libjpeg-turbo-2.0.90/build-plain/djpeg -outfile /dev/null /workspace/evidence/tv2/poc_cve_2021_29390.jpg
+==1125== 
+==1125== Conditional jump or move depends on uninitialised value(s)
+==1125==    at 0x12708D: decompress_smooth_data (jdcoefct.c:615)
+==1125==    by 0x1309F1: process_data_simple_main (jdmainct.c:300)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:287)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:266)
+==1125==    by 0x10D996: main (djpeg.c:810)
+==1125==  Uninitialised value was created by a heap allocation
+==1125==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==1125==    by 0x48DDB63: _IO_file_doallocate (filedoalloc.c:101)
+==1125==    by 0x48ECC9F: _IO_doallocbuf (genops.c:347)
+==1125==    by 0x48EBF1F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:744)
+==1125==    by 0x48EA694: _IO_new_file_xsputn (fileops.c:1243)
+==1125==    by 0x48EA694: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1196)
+==1125==    by 0x48D410C: outstring_func (vfprintf-internal.c:239)
+==1125==    by 0x48D410C: __vfprintf_internal (vfprintf-internal.c:1263)
+==1125==    by 0x4993DA2: __fprintf_chk (fprintf_chk.c:33)
+==1125==    by 0x10D96E: main (djpeg.c:806)
+==1125== 
+==1125== Conditional jump or move depends on uninitialised value(s)
+==1125==    at 0x127190: decompress_smooth_data (jdcoefct.c:635)
+==1125==    by 0x1309F1: process_data_simple_main (jdmainct.c:300)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:287)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:266)
+==1125==    by 0x10D996: main (djpeg.c:810)
+==1125==  Uninitialised value was created by a heap allocation
+==1125==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==1125==    by 0x48DDB63: _IO_file_doallocate (filedoalloc.c:101)
+==1125==    by 0x48ECC9F: _IO_doallocbuf (genops.c:347)
+==1125==    by 0x48EBF1F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:744)
+==1125==    by 0x48EA694: _IO_new_file_xsputn (fileops.c:1243)
+==1125==    by 0x48EA694: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1196)
+==1125==    by 0x48D410C: outstring_func (vfprintf-internal.c:239)
+==1125==    by 0x48D410C: __vfprintf_internal (vfprintf-internal.c:1263)
+==1125==    by 0x4993DA2: __fprintf_chk (fprintf_chk.c:33)
+==1125==    by 0x10D96E: main (djpeg.c:806)
+==1125== 
+==1125== Conditional jump or move depends on uninitialised value(s)
+==1125==    at 0x1272DB: decompress_smooth_data (jdcoefct.c:672)
+==1125==    by 0x1309F1: process_data_simple_main (jdmainct.c:300)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:287)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:266)
+==1125==    by 0x10D996: main (djpeg.c:810)
+==1125==  Uninitialised value was created by a heap allocation
+==1125==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==1125==    by 0x48DDB63: _IO_file_doallocate (filedoalloc.c:101)
+==1125==    by 0x48ECC9F: _IO_doallocbuf (genops.c:347)
+==1125==    by 0x48EBF1F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:744)
+==1125==    by 0x48EA694: _IO_new_file_xsputn (fileops.c:1243)
+==1125==    by 0x48EA694: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1196)
+==1125==    by 0x48D410C: outstring_func (vfprintf-internal.c:239)
+==1125==    by 0x48D410C: __vfprintf_internal (vfprintf-internal.c:1263)
+==1125==    by 0x4993DA2: __fprintf_chk (fprintf_chk.c:33)
+==1125==    by 0x10D96E: main (djpeg.c:806)
+==1125== 
+==1125== Conditional jump or move depends on uninitialised value(s)
+==1125==    at 0x127397: decompress_smooth_data (jdcoefct.c:690)
+==1125==    by 0x1309F1: process_data_simple_main (jdmainct.c:300)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:287)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:266)
+==1125==    by 0x10D996: main (djpeg.c:810)
+==1125==  Uninitialised value was created by a heap allocation
+==1125==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==1125==    by 0x122613: alloc_large (jmemmgr.c:391)
+==1125==    by 0x122725: alloc_barray (jmemmgr.c:527)
+==1125==    by 0x122A61: realize_virt_arrays (jmemmgr.c:741)
+==1125==    by 0x1197DB: master_selection (jdmaster.c:561)
+==1125==    by 0x1197DB: jinit_master_decompress (jdmaster.c:725)
+==1125==    by 0x114684: jpeg_start_decompress (jdapistd.c:49)
+==1125==    by 0x10D69A: main (djpeg.c:713)
+==1125== 
+==1125== Conditional jump or move depends on uninitialised value(s)
+==1125==    at 0x12769B: decompress_smooth_data (jdcoefct.c:772)
+==1125==    by 0x1309F1: process_data_simple_main (jdmainct.c:300)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:287)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:266)
+==1125==    by 0x10D996: main (djpeg.c:810)
+==1125==  Uninitialised value was created by a heap allocation
+==1125==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==1125==    by 0x48DDB63: _IO_file_doallocate (filedoalloc.c:101)
+==1125==    by 0x48ECC9F: _IO_doallocbuf (genops.c:347)
+==1125==    by 0x48EBF1F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:744)
+==1125==    by 0x48EA694: _IO_new_file_xsputn (fileops.c:1243)
+==1125==    by 0x48EA694: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1196)
+==1125==    by 0x48D410C: outstring_func (vfprintf-internal.c:239)
+==1125==    by 0x48D410C: __vfprintf_internal (vfprintf-internal.c:1263)
+==1125==    by 0x4993DA2: __fprintf_chk (fprintf_chk.c:33)
+==1125==    by 0x10D96E: main (djpeg.c:806)
+==1125== 
+==1125== Conditional jump or move depends on uninitialised value(s)
+==1125==    at 0x131EC3: jpeg_idct_islow (jidctint.c:208)
+==1125==    by 0x126E1C: decompress_smooth_data (jdcoefct.c:782)
+==1125==    by 0x1309F1: process_data_simple_main (jdmainct.c:300)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:287)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:266)
+==1125==    by 0x10D996: main (djpeg.c:810)
+==1125==  Uninitialised value was created by a heap allocation
+==1125==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==1125==    by 0x48DDB63: _IO_file_doallocate (filedoalloc.c:101)
+==1125==    by 0x48ECC9F: _IO_doallocbuf (genops.c:347)
+==1125==    by 0x48EBF1F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:744)
+==1125==    by 0x48EA694: _IO_new_file_xsputn (fileops.c:1243)
+==1125==    by 0x48EA694: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1196)
+==1125==    by 0x48D410C: outstring_func (vfprintf-internal.c:239)
+==1125==    by 0x48D410C: __vfprintf_internal (vfprintf-internal.c:1263)
+==1125==    by 0x4993DA2: __fprintf_chk (fprintf_chk.c:33)
+==1125==    by 0x10D96E: main (djpeg.c:806)
+==1125== 
+==1125== Conditional jump or move depends on uninitialised value(s)
+==1125==    at 0x13211F: jpeg_idct_islow (jidctint.c:315)
+==1125==    by 0x126E1C: decompress_smooth_data (jdcoefct.c:782)
+==1125==    by 0x1309F1: process_data_simple_main (jdmainct.c:300)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:287)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:266)
+==1125==    by 0x10D996: main (djpeg.c:810)
+==1125==  Uninitialised value was created by a heap allocation
+==1125==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==1125==    by 0x48DDB63: _IO_file_doallocate (filedoalloc.c:101)
+==1125==    by 0x48ECC9F: _IO_doallocbuf (genops.c:347)
+==1125==    by 0x48EBF1F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:744)
+==1125==    by 0x48EA694: _IO_new_file_xsputn (fileops.c:1243)
+==1125==    by 0x48EA694: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1196)
+==1125==    by 0x48D410C: outstring_func (vfprintf-internal.c:239)
+==1125==    by 0x48D410C: __vfprintf_internal (vfprintf-internal.c:1263)
+==1125==    by 0x4993DA2: __fprintf_chk (fprintf_chk.c:33)
+==1125==    by 0x10D96E: main (djpeg.c:806)
+==1125== 
+==1125== Use of uninitialised value of size 8
+==1125==    at 0x132132: jpeg_idct_islow (jidctint.c:320)
+==1125==    by 0x126E1C: decompress_smooth_data (jdcoefct.c:782)
+==1125==    by 0x1309F1: process_data_simple_main (jdmainct.c:300)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:287)
+==1125==    by 0x114A3A: jpeg_read_scanlines (jdapistd.c:266)
+==1125==    by 0x10D996: main (djpeg.c:810)
+==1125==  Uninitialised value was created by a heap allocation
+==1125==    at 0x4848899: malloc (in /usr/libexec/valgrind/vgpreload_memcheck-amd64-linux.so)
+==1125==    by 0x48DDB63: _IO_file_doallocate (filedoalloc.c:101)
+==1125==    by 0x48ECC9F: _IO_doallocbuf (genops.c:347)
+==1125==    by 0x48EBF1F: _IO_file_overflow@@GLIBC_2.2.5 (fileops.c:744)
+==1125==    by 0x48EA694: _IO_new_file_xsputn (fileops.c:1243)
+==1125==    by 0x48EA694: _IO_file_xsputn@@GLIBC_2.2.5 (fileops.c:1196)
+==1125==    by 0x48D410C: outstring_func (vfprintf-internal.c:239)
+==1125==    by 0x48D410C: __vfprintf_internal (vfprintf-internal.c:1263)
+==1125==    by 0x4993DA2: __fprintf_chk (fprintf_chk.c:33)
+==1125==    by 0x10D96E: main (djpeg.c:806)
+==1125== 
+==1125== 
+==1125== HEAP SUMMARY:
+==1125==     in use at exit: 0 bytes in 0 blocks
+==1125==   total heap usage: 11 allocs, 11 frees, 28,362 bytes allocated
+==1125== 
+==1125== All heap blocks were freed -- no leaks are possible
+==1125== 
+==1125== For lists of detected and suppressed errors, rerun with: -s
+==1125== ERROR SUMMARY: 46 errors from 8 contexts (suppressed: 0 from 0)
+Exit code: 0

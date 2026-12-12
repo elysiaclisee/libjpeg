@@ -1,0 +1,3 @@
+$ /workspace/libjpeg-turbo-2.1.0/build-asan/cjpeg -outfile /dev/null /workspace/crashes/crash_1794059306.gif
+Empty GIF image
+Exit code: 1

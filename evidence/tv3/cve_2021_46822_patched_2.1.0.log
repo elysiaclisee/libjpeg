@@ -1,0 +1,3 @@
+$ /tmp/tv3_work/harness_210_asan /workspace/evidence/tv3/poc_cve_2021_46822_16bit.ppm
+tjLoadImage safely rejected input: Bogus input colorspace
+Exit code: 0

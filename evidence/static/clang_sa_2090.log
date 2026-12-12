@@ -1,0 +1,2683 @@
+# Clang Static Analyzer scan_time_sec=39 files_analyzed=78
+=== /workspace/libjpeg-turbo-2.0.90/jccoefct.c ===
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:374:24: warning: Array access results in an undefined pointer dereference [core.NullDereference]
+          buffer_ptr = buffer[ci][yindex + yoffset] + start_col;
+                       ^
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:256:44: note: Assuming 'ci' is >= field 'num_components'
+  for (ci = 0, compptr = cinfo->comp_info; ci < cinfo->num_components;
+                                           ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:256:3: note: Loop condition is false. Execution continues on line 326
+  for (ci = 0, compptr = cinfo->comp_info; ci < cinfo->num_components;
+  ^
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:326:10: note: Calling 'compress_output'
+  return compress_output(cinfo, input_buf);
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:355:16: note: Assuming 'ci' is >= field 'comps_in_scan'
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+               ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:355:3: note: Loop condition is false. Execution continues on line 364
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:364:41: note: Assuming 'yoffset' is < field 'MCU_rows_per_iMCU_row'
+  for (yoffset = coef->MCU_vert_offset; yoffset < coef->MCU_rows_per_iMCU_row;
+                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:364:3: note: Loop condition is true.  Entering loop body
+  for (yoffset = coef->MCU_vert_offset; yoffset < coef->MCU_rows_per_iMCU_row;
+  ^
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:366:39: note: Assuming 'MCU_col_num' is < field 'MCUs_per_row'
+    for (MCU_col_num = coef->mcu_ctr; MCU_col_num < cinfo->MCUs_per_row;
+                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:366:5: note: Loop condition is true.  Entering loop body
+    for (MCU_col_num = coef->mcu_ctr; MCU_col_num < cinfo->MCUs_per_row;
+    ^
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:370:20: note: 'ci' is >= field 'comps_in_scan'
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+                   ^~
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:370:7: note: Loop condition is false. Execution continues on line 381
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:381:11: note: Assuming the condition is false
+      if (!(*cinfo->entropy->encode_mcu) (cinfo, coef->MCU_buffer)) {
+          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:381:7: note: Taking false branch
+      if (!(*cinfo->entropy->encode_mcu) (cinfo, coef->MCU_buffer)) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:366:39: note: Assuming 'MCU_col_num' is < field 'MCUs_per_row'
+    for (MCU_col_num = coef->mcu_ctr; MCU_col_num < cinfo->MCUs_per_row;
+                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:366:5: note: Loop condition is true.  Entering loop body
+    for (MCU_col_num = coef->mcu_ctr; MCU_col_num < cinfo->MCUs_per_row;
+    ^
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:370:12: note: The value 0 is assigned to 'ci'
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+           ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:370:20: note: Assuming 'ci' is < field 'comps_in_scan'
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+                   ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:370:7: note: Loop condition is true.  Entering loop body
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:373:26: note: Assuming 'yindex' is < field 'MCU_height'
+        for (yindex = 0; yindex < compptr->MCU_height; yindex++) {
+                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:373:9: note: Loop condition is true.  Entering loop body
+        for (yindex = 0; yindex < compptr->MCU_height; yindex++) {
+        ^
+/workspace/libjpeg-turbo-2.0.90/jccoefct.c:374:24: note: Array access results in an undefined pointer dereference
+          buffer_ptr = buffer[ci][yindex + yoffset] + start_col;
+                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jcdctmgr.c ===
+/workspace/libjpeg-turbo-2.0.90/jcdctmgr.c:106:5: warning: Value stored to 'val' is never read [deadcode.DeadStores]
+    val <<= 1;
+    ^       ~
+/workspace/libjpeg-turbo-2.0.90/jcdctmgr.c:106:5: note: Value stored to 'val' is never read
+    val <<= 1;
+    ^       ~
+1 warning generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jchuff.c ===
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:277:14: warning: Array access (via field 'bits') results in a null pointer dereference [core.NullDereference]
+    i = (int)htbl->bits[l];
+             ^
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:166:7: note: Assuming 'gather_statistics' is 0
+  if (gather_statistics) {
+      ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:166:3: note: Taking false branch
+  if (gather_statistics) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:180:16: note: Assuming 'ci' is < field 'comps_in_scan'
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+               ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:180:3: note: Loop condition is true.  Entering loop body
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:182:5: note: Value assigned to 'dctbl'
+    dctbl = compptr->dc_tbl_no;
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:184:9: note: 'gather_statistics' is 0
+    if (gather_statistics) {
+        ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:184:5: note: Taking false branch
+    if (gather_statistics) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:208:44: note: Passing value via 3rd parameter 'tblno'
+      jpeg_make_c_derived_tbl(cinfo, TRUE, dctbl,
+                                           ^~~~~
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:208:7: note: Calling 'jpeg_make_c_derived_tbl'
+      jpeg_make_c_derived_tbl(cinfo, TRUE, dctbl,
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:259:7: note: Assuming 'tblno' is >= 0
+  if (tblno < 0 || tblno >= NUM_HUFF_TBLS)
+      ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:259:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:259:20: note: Assuming 'tblno' is < NUM_HUFF_TBLS
+  if (tblno < 0 || tblno >= NUM_HUFF_TBLS)
+                   ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:259:3: note: Taking false branch
+  if (tblno < 0 || tblno >= NUM_HUFF_TBLS)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:262:5: note: 'isDC' is 1
+    isDC ? cinfo->dc_huff_tbl_ptrs[tblno] : cinfo->ac_huff_tbl_ptrs[tblno];
+    ^~~~
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:262:5: note: '?' condition is true
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:261:3: note: Value assigned to 'htbl'
+  htbl =
+  ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:263:7: note: Assuming 'htbl' is equal to NULL
+  if (htbl == NULL)
+      ^~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:263:3: note: Taking true branch
+  if (htbl == NULL)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:267:7: note: Assuming the condition is false
+  if (*pdtbl == NULL)
+      ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:267:3: note: Taking false branch
+  if (*pdtbl == NULL)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:276:3: note: Loop condition is true.  Entering loop body
+  for (l = 1; l <= 16; l++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jchuff.c:277:14: note: Array access (via field 'bits') results in a null pointer dereference
+    i = (int)htbl->bits[l];
+             ^     ~~~~
+1 warning generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jcicc.c ===
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:100:32: warning: Dereference of null pointer (loaded from variable 'icc_data_ptr') [core.NullDereference]
+      jpeg_write_m_byte(cinfo, *icc_data_ptr);
+                               ^~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:56:7: note: Assuming 'icc_data_ptr' is equal to NULL
+  if (icc_data_ptr == NULL || icc_data_len == 0)
+      ^~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:56:28: note: Left side of '||' is true
+  if (icc_data_ptr == NULL || icc_data_len == 0)
+                           ^
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:58:7: note: Assuming field 'global_state' is >= CSTATE_SCANNING
+  if (cinfo->global_state < CSTATE_SCANNING)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:58:3: note: Taking false branch
+  if (cinfo->global_state < CSTATE_SCANNING)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:63:7: note: Assuming the condition is false
+  if (num_markers * MAX_DATA_BYTES_IN_MARKER != icc_data_len)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:63:3: note: Taking false branch
+  if (num_markers * MAX_DATA_BYTES_IN_MARKER != icc_data_len)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:66:10: note: Assuming 'icc_data_len' is > 0
+  while (icc_data_len > 0) {
+         ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:66:3: note: Loop condition is true.  Entering loop body
+  while (icc_data_len > 0) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:69:9: note: Assuming the condition is false
+    if (length > MAX_DATA_BYTES_IN_MARKER)
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:69:5: note: Taking false branch
+    if (length > MAX_DATA_BYTES_IN_MARKER)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:99:5: note: Loop condition is true.  Entering loop body
+    while (length--) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcicc.c:100:32: note: Dereference of null pointer (loaded from variable 'icc_data_ptr')
+      jpeg_write_m_byte(cinfo, *icc_data_ptr);
+                               ^~~~~~~~~~~~~
+1 warning generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jcmarker.c ===
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:205:8: warning: Access to field 'sent_table' results in a dereference of a null pointer (loaded from variable 'htbl') [core.NullDereference]
+  if (!htbl->sent_table) {
+       ^
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:564:7: note: Assuming field 'arith_code' is 0
+  if (cinfo->arith_code) {
+      ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:564:3: note: Taking false branch
+  if (cinfo->arith_code) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:574:17: note: Assuming 'i' is < field 'comps_in_scan'
+    for (i = 0; i < cinfo->comps_in_scan; i++) {
+                ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:574:5: note: Loop condition is true.  Entering loop body
+    for (i = 0; i < cinfo->comps_in_scan; i++) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:577:11: note: Assuming field 'Ss' is equal to 0
+      if (cinfo->Ss == 0 && cinfo->Ah == 0)
+          ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:577:11: note: Left side of '&&' is true
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:577:29: note: Assuming field 'Ah' is equal to 0
+      if (cinfo->Ss == 0 && cinfo->Ah == 0)
+                            ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:577:7: note: Taking true branch
+      if (cinfo->Ss == 0 && cinfo->Ah == 0)
+      ^
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:578:25: note: Passing value via 2nd parameter 'index'
+        emit_dht(cinfo, compptr->dc_tbl_no, FALSE);
+                        ^~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:578:9: note: Calling 'emit_dht'
+        emit_dht(cinfo, compptr->dc_tbl_no, FALSE);
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:195:7: note: 'is_ac' is 0
+  if (is_ac) {
+      ^~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:195:3: note: Taking false branch
+  if (is_ac) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:199:5: note: Value assigned to 'htbl'
+    htbl = cinfo->dc_huff_tbl_ptrs[index];
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:202:7: note: Assuming 'htbl' is equal to NULL
+  if (htbl == NULL)
+      ^~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:202:3: note: Taking true branch
+  if (htbl == NULL)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmarker.c:205:8: note: Access to field 'sent_table' results in a dereference of a null pointer (loaded from variable 'htbl')
+  if (!htbl->sent_table) {
+       ^~~~
+1 warning generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jcmaster.c ===
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:264:38: warning: The left operand of '<' is a garbage value [core.UndefinedBinaryOperatorResult]
+          if (last_bitpos_ptr[coefi] < 0) {
+                                     ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:605:3: note: Calling 'initial_setup'
+  initial_setup(cinfo, transcode_only);
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:98:7: note: Assuming field 'image_height' is > 0
+  if (cinfo->_jpeg_height <= 0 || cinfo->_jpeg_width <= 0 ||
+      ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:98:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:98:35: note: Assuming field 'image_width' is > 0
+  if (cinfo->_jpeg_height <= 0 || cinfo->_jpeg_width <= 0 ||
+                                  ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:98:7: note: Left side of '||' is false
+  if (cinfo->_jpeg_height <= 0 || cinfo->_jpeg_width <= 0 ||
+      ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:99:7: note: Assuming field 'num_components' is > 0
+      cinfo->num_components <= 0 || cinfo->input_components <= 0)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:98:7: note: Left side of '||' is false
+  if (cinfo->_jpeg_height <= 0 || cinfo->_jpeg_width <= 0 ||
+      ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:99:37: note: Assuming field 'input_components' is > 0
+      cinfo->num_components <= 0 || cinfo->input_components <= 0)
+                                    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:98:3: note: Taking false branch
+  if (cinfo->_jpeg_height <= 0 || cinfo->_jpeg_width <= 0 ||
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:103:7: note: Assuming field 'image_height' is <= 65500
+  if ((long)cinfo->_jpeg_height > (long)JPEG_MAX_DIMENSION ||
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:103:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:104:7: note: Assuming field 'image_width' is <= 65500
+      (long)cinfo->_jpeg_width > (long)JPEG_MAX_DIMENSION)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:103:3: note: Taking false branch
+  if ((long)cinfo->_jpeg_height > (long)JPEG_MAX_DIMENSION ||
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:110:7: note: 'jd_samplesperrow' is equal to 'samplesperrow'
+  if ((long)jd_samplesperrow != samplesperrow)
+      ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:110:3: note: Taking false branch
+  if ((long)jd_samplesperrow != samplesperrow)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:114:7: note: Assuming field 'data_precision' is equal to BITS_IN_JSAMPLE
+  if (cinfo->data_precision != BITS_IN_JSAMPLE)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:114:3: note: Taking false branch
+  if (cinfo->data_precision != BITS_IN_JSAMPLE)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:118:7: note: Assuming field 'num_components' is <= MAX_COMPONENTS
+  if (cinfo->num_components > MAX_COMPONENTS)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:118:3: note: Taking false branch
+  if (cinfo->num_components > MAX_COMPONENTS)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:125:44: note: 'ci' is < field 'num_components'
+  for (ci = 0, compptr = cinfo->comp_info; ci < cinfo->num_components;
+                                           ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:125:3: note: Loop condition is true.  Entering loop body
+  for (ci = 0, compptr = cinfo->comp_info; ci < cinfo->num_components;
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:127:9: note: Assuming field 'h_samp_factor' is > 0
+    if (compptr->h_samp_factor <= 0 ||
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:127:9: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:128:9: note: Assuming field 'h_samp_factor' is <= MAX_SAMP_FACTOR
+        compptr->h_samp_factor > MAX_SAMP_FACTOR ||
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:127:9: note: Left side of '||' is false
+    if (compptr->h_samp_factor <= 0 ||
+        ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:129:9: note: Assuming field 'v_samp_factor' is > 0
+        compptr->v_samp_factor <= 0 ||
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:127:9: note: Left side of '||' is false
+    if (compptr->h_samp_factor <= 0 ||
+        ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:130:9: note: Assuming field 'v_samp_factor' is <= MAX_SAMP_FACTOR
+        compptr->v_samp_factor > MAX_SAMP_FACTOR)
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:127:5: note: Taking false branch
+    if (compptr->h_samp_factor <= 0 ||
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:132:43: note: Field 'max_h_samp_factor' is <= field 'h_samp_factor'
+    cinfo->max_h_samp_factor = MAX(cinfo->max_h_samp_factor,
+                                          ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:132:32: note: '?' condition is false
+    cinfo->max_h_samp_factor = MAX(cinfo->max_h_samp_factor,
+                               ^
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:280:26: note: expanded from macro 'MAX'
+#define MAX(a, b)       ((a) > (b) ? (a) : (b))
+                         ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:134:43: note: Field 'max_v_samp_factor' is <= field 'v_samp_factor'
+    cinfo->max_v_samp_factor = MAX(cinfo->max_v_samp_factor,
+                                          ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:134:32: note: '?' condition is false
+    cinfo->max_v_samp_factor = MAX(cinfo->max_v_samp_factor,
+                               ^
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:280:26: note: expanded from macro 'MAX'
+#define MAX(a, b)       ((a) > (b) ? (a) : (b))
+                         ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:125:44: note: Assuming 'ci' is >= field 'num_components'
+  for (ci = 0, compptr = cinfo->comp_info; ci < cinfo->num_components;
+                                           ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:125:3: note: Loop condition is false. Execution continues on line 139
+  for (ci = 0, compptr = cinfo->comp_info; ci < cinfo->num_components;
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:139:3: note: Loop condition is true.  Entering loop body
+  for (ci = 0, compptr = cinfo->comp_info; ci < cinfo->num_components;
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:139:3: note: Loop condition is false. Execution continues on line 171
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:173:1: note: Returning without writing to 'cinfo->progressive_mode', which participates in a condition later
+}
+^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:605:3: note: Returning from 'initial_setup'
+  initial_setup(cinfo, transcode_only);
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:607:7: note: Assuming field 'scan_info' is not equal to NULL
+  if (cinfo->scan_info != NULL) {
+      ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:607:3: note: Taking true branch
+  if (cinfo->scan_info != NULL) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:609:5: note: Calling 'validate_script'
+    validate_script(cinfo);
+    ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:194:7: note: Assuming field 'num_scans' is > 0
+  if (cinfo->num_scans <= 0)
+      ^~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:194:3: note: Taking false branch
+  if (cinfo->num_scans <= 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:201:7: note: Assuming field 'Ss' is equal to 0
+  if (scanptr->Ss != 0 || scanptr->Se != DCTSIZE2 - 1) {
+      ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:201:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:201:27: note: Assuming the condition is false
+  if (scanptr->Ss != 0 || scanptr->Se != DCTSIZE2 - 1) {
+                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:201:3: note: Taking false branch
+  if (scanptr->Ss != 0 || scanptr->Se != DCTSIZE2 - 1) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:213:5: note: Loop condition is true.  Entering loop body
+    for (ci = 0; ci < cinfo->num_components; ci++)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:213:5: note: Loop condition is false. Execution continues on line 217
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:217:20: note: 'scanno' is <= field 'num_scans'
+  for (scanno = 1; scanno <= cinfo->num_scans; scanptr++, scanno++) {
+                   ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:217:3: note: Loop condition is true.  Entering loop body
+  for (scanno = 1; scanno <= cinfo->num_scans; scanptr++, scanno++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:220:9: note: Assuming 'ncomps' is > 0
+    if (ncomps <= 0 || ncomps > MAX_COMPS_IN_SCAN)
+        ^~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:220:9: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:220:24: note: Assuming 'ncomps' is <= MAX_COMPS_IN_SCAN
+    if (ncomps <= 0 || ncomps > MAX_COMPS_IN_SCAN)
+                       ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:220:5: note: Taking false branch
+    if (ncomps <= 0 || ncomps > MAX_COMPS_IN_SCAN)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:222:18: note: 'ci' is < 'ncomps'
+    for (ci = 0; ci < ncomps; ci++) {
+                 ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:222:5: note: Loop condition is true.  Entering loop body
+    for (ci = 0; ci < ncomps; ci++) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:224:11: note: Assuming 'thisi' is >= 0
+      if (thisi < 0 || thisi >= cinfo->num_components)
+          ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:224:11: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:224:24: note: Assuming 'thisi' is < field 'num_components'
+      if (thisi < 0 || thisi >= cinfo->num_components)
+                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:224:7: note: Taking false branch
+      if (thisi < 0 || thisi >= cinfo->num_components)
+      ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:227:11: note: 'ci' is <= 0
+      if (ci > 0 && thisi <= scanptr->component_index[ci - 1])
+          ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:227:18: note: Left side of '&&' is false
+      if (ci > 0 && thisi <= scanptr->component_index[ci - 1])
+                 ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:222:18: note: Assuming 'ci' is < 'ncomps'
+    for (ci = 0; ci < ncomps; ci++) {
+                 ^~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:222:5: note: Loop condition is true.  Entering loop body
+    for (ci = 0; ci < ncomps; ci++) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:224:11: note: Assuming 'thisi' is >= 0
+      if (thisi < 0 || thisi >= cinfo->num_components)
+          ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:224:11: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:224:24: note: Assuming 'thisi' is < field 'num_components'
+      if (thisi < 0 || thisi >= cinfo->num_components)
+                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:224:7: note: Taking false branch
+      if (thisi < 0 || thisi >= cinfo->num_components)
+      ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:227:11: note: 'ci' is > 0
+      if (ci > 0 && thisi <= scanptr->component_index[ci - 1])
+          ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:227:11: note: Left side of '&&' is true
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:227:7: note: Taking true branch
+      if (ci > 0 && thisi <= scanptr->component_index[ci - 1])
+      ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:222:18: note: Assuming 'ci' is >= 'ncomps'
+    for (ci = 0; ci < ncomps; ci++) {
+                 ^~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:222:5: note: Loop condition is false. Execution continues on line 231
+    for (ci = 0; ci < ncomps; ci++) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:231:5: note: The value 0 is assigned to 'Ss'
+    Ss = scanptr->Ss;
+    ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:235:9: note: Assuming field 'progressive_mode' is not equal to 0
+    if (cinfo->progressive_mode) {
+        ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:235:5: note: Taking true branch
+    if (cinfo->progressive_mode) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:249:11: note: 'Ss' is >= 0
+      if (Ss < 0 || Ss >= DCTSIZE2 || Se < Ss || Se >= DCTSIZE2 ||
+          ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:249:11: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:249:21: note: 'Ss' is < DCTSIZE2
+      if (Ss < 0 || Ss >= DCTSIZE2 || Se < Ss || Se >= DCTSIZE2 ||
+                    ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:249:11: note: Left side of '||' is false
+      if (Ss < 0 || Ss >= DCTSIZE2 || Se < Ss || Se >= DCTSIZE2 ||
+          ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:249:39: note: 'Se' is >= 'Ss'
+      if (Ss < 0 || Ss >= DCTSIZE2 || Se < Ss || Se >= DCTSIZE2 ||
+                                      ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:249:11: note: Left side of '||' is false
+      if (Ss < 0 || Ss >= DCTSIZE2 || Se < Ss || Se >= DCTSIZE2 ||
+          ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:249:50: note: 'Se' is < DCTSIZE2
+      if (Ss < 0 || Ss >= DCTSIZE2 || Se < Ss || Se >= DCTSIZE2 ||
+                                                 ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:249:11: note: Left side of '||' is false
+      if (Ss < 0 || Ss >= DCTSIZE2 || Se < Ss || Se >= DCTSIZE2 ||
+          ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:250:11: note: Assuming 'Ah' is >= 0
+          Ah < 0 || Ah > MAX_AH_AL || Al < 0 || Al > MAX_AH_AL)
+          ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:249:11: note: Left side of '||' is false
+      if (Ss < 0 || Ss >= DCTSIZE2 || Se < Ss || Se >= DCTSIZE2 ||
+          ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:250:21: note: Assuming 'Ah' is <= MAX_AH_AL
+          Ah < 0 || Ah > MAX_AH_AL || Al < 0 || Al > MAX_AH_AL)
+                    ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:249:11: note: Left side of '||' is false
+      if (Ss < 0 || Ss >= DCTSIZE2 || Se < Ss || Se >= DCTSIZE2 ||
+          ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:250:39: note: Assuming 'Al' is >= 0
+          Ah < 0 || Ah > MAX_AH_AL || Al < 0 || Al > MAX_AH_AL)
+                                      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:249:11: note: Left side of '||' is false
+      if (Ss < 0 || Ss >= DCTSIZE2 || Se < Ss || Se >= DCTSIZE2 ||
+          ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:250:49: note: Assuming 'Al' is <= MAX_AH_AL
+          Ah < 0 || Ah > MAX_AH_AL || Al < 0 || Al > MAX_AH_AL)
+                                                ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:249:7: note: Taking false branch
+      if (Ss < 0 || Ss >= DCTSIZE2 || Se < Ss || Se >= DCTSIZE2 ||
+      ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:252:11: note: 'Ss' is equal to 0
+      if (Ss == 0) {
+          ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:252:7: note: Taking true branch
+      if (Ss == 0) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:253:13: note: 'Se' is not equal to 0
+        if (Se != 0)            /* DC and AC together not OK */
+            ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:253:9: note: Taking true branch
+        if (Se != 0)            /* DC and AC together not OK */
+        ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:259:7: note: Loop condition is true.  Entering loop body
+      for (ci = 0; ci < ncomps; ci++) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:261:13: note: 'Ss' is equal to 0
+        if (Ss != 0 && last_bitpos_ptr[0] < 0) /* AC without prior DC scan */
+            ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:261:21: note: Left side of '&&' is false
+        if (Ss != 0 && last_bitpos_ptr[0] < 0) /* AC without prior DC scan */
+                    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:263:14: note: The value 0 is assigned to 'coefi'
+        for (coefi = Ss; coefi <= Se; coefi++) {
+             ^~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:263:9: note: Loop condition is true.  Entering loop body
+        for (coefi = Ss; coefi <= Se; coefi++) {
+        ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:264:38: note: The left operand of '<' is a garbage value
+          if (last_bitpos_ptr[coefi] < 0) {
+              ~~~~~~~~~~~~~~~~~~~~~~ ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:300:30: warning: The left operand of '<' is a garbage value [core.UndefinedBinaryOperatorResult]
+      if (last_bitpos[ci][0] < 0)
+                             ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:607:7: note: Assuming field 'scan_info' is not equal to NULL
+  if (cinfo->scan_info != NULL) {
+      ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:607:3: note: Taking true branch
+  if (cinfo->scan_info != NULL) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:609:5: note: Calling 'validate_script'
+    validate_script(cinfo);
+    ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:194:7: note: Assuming field 'num_scans' is > 0
+  if (cinfo->num_scans <= 0)
+      ^~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:194:3: note: Taking false branch
+  if (cinfo->num_scans <= 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:201:7: note: Assuming field 'Ss' is not equal to 0
+  if (scanptr->Ss != 0 || scanptr->Se != DCTSIZE2 - 1) {
+      ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:201:24: note: Left side of '||' is true
+  if (scanptr->Ss != 0 || scanptr->Se != DCTSIZE2 - 1) {
+                       ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:205:18: note: 'ci' is >= field 'num_components'
+    for (ci = 0; ci < cinfo->num_components; ci++)
+                 ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:205:5: note: Loop condition is false. Execution continues on line 217
+    for (ci = 0; ci < cinfo->num_components; ci++)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:217:20: note: 'scanno' is <= field 'num_scans'
+  for (scanno = 1; scanno <= cinfo->num_scans; scanptr++, scanno++) {
+                   ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:217:3: note: Loop condition is true.  Entering loop body
+  for (scanno = 1; scanno <= cinfo->num_scans; scanptr++, scanno++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:220:9: note: Assuming 'ncomps' is <= 0
+    if (ncomps <= 0 || ncomps > MAX_COMPS_IN_SCAN)
+        ^~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:220:21: note: Left side of '||' is true
+    if (ncomps <= 0 || ncomps > MAX_COMPS_IN_SCAN)
+                    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:222:18: note: 'ci' is >= 'ncomps'
+    for (ci = 0; ci < ncomps; ci++) {
+                 ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:222:5: note: Loop condition is false. Execution continues on line 231
+    for (ci = 0; ci < ncomps; ci++) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:235:9: note: Assuming field 'progressive_mode' is 0
+    if (cinfo->progressive_mode) {
+        ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:235:5: note: Taking false branch
+    if (cinfo->progressive_mode) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:279:11: note: 'Ss' is not equal to 0
+      if (Ss != 0 || Se != DCTSIZE2 - 1 || Ah != 0 || Al != 0)
+          ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:279:19: note: Left side of '||' is true
+      if (Ss != 0 || Se != DCTSIZE2 - 1 || Ah != 0 || Al != 0)
+                  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:282:20: note: 'ci' is >= 'ncomps'
+      for (ci = 0; ci < ncomps; ci++) {
+                   ^~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:282:7: note: Loop condition is false. Execution continues on line 217
+      for (ci = 0; ci < ncomps; ci++) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:217:20: note: Assuming 'scanno' is > field 'num_scans'
+  for (scanno = 1; scanno <= cinfo->num_scans; scanptr++, scanno++) {
+                   ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:217:3: note: Loop condition is false. Execution continues on line 292
+  for (scanno = 1; scanno <= cinfo->num_scans; scanptr++, scanno++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:292:7: note: Assuming field 'progressive_mode' is not equal to 0
+  if (cinfo->progressive_mode) {
+      ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:292:3: note: Taking true branch
+  if (cinfo->progressive_mode) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:299:18: note: Assuming 'ci' is < field 'num_components'
+    for (ci = 0; ci < cinfo->num_components; ci++) {
+                 ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:299:5: note: Loop condition is true.  Entering loop body
+    for (ci = 0; ci < cinfo->num_components; ci++) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:300:30: note: The left operand of '<' is a garbage value
+      if (last_bitpos[ci][0] < 0)
+          ~~~~~~~~~~~~~~~~~~ ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:306:11: warning: Branch condition evaluates to a garbage value [core.uninitialized.Branch]
+      if (!component_sent[ci])
+          ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:607:7: note: Assuming field 'scan_info' is not equal to NULL
+  if (cinfo->scan_info != NULL) {
+      ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:607:3: note: Taking true branch
+  if (cinfo->scan_info != NULL) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:609:5: note: Calling 'validate_script'
+    validate_script(cinfo);
+    ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:194:7: note: Assuming field 'num_scans' is <= 0
+  if (cinfo->num_scans <= 0)
+      ^~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:194:3: note: Taking true branch
+  if (cinfo->num_scans <= 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:201:7: note: Assuming field 'Ss' is equal to 0
+  if (scanptr->Ss != 0 || scanptr->Se != DCTSIZE2 - 1) {
+      ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:201:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:201:27: note: Assuming the condition is false
+  if (scanptr->Ss != 0 || scanptr->Se != DCTSIZE2 - 1) {
+                          ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:201:3: note: Taking false branch
+  if (scanptr->Ss != 0 || scanptr->Se != DCTSIZE2 - 1) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:213:18: note: Assuming 'ci' is < field 'num_components'
+    for (ci = 0; ci < cinfo->num_components; ci++)
+                 ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:213:5: note: Loop condition is true.  Entering loop body
+    for (ci = 0; ci < cinfo->num_components; ci++)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:213:18: note: Assuming 'ci' is >= field 'num_components'
+    for (ci = 0; ci < cinfo->num_components; ci++)
+                 ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:213:5: note: Loop condition is false. Execution continues on line 217
+    for (ci = 0; ci < cinfo->num_components; ci++)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:217:20: note: Assuming 'scanno' is > field 'num_scans'
+  for (scanno = 1; scanno <= cinfo->num_scans; scanptr++, scanno++) {
+                   ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:217:3: note: Loop condition is false. Execution continues on line 292
+  for (scanno = 1; scanno <= cinfo->num_scans; scanptr++, scanno++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:292:14: note: Field 'progressive_mode' is 0
+  if (cinfo->progressive_mode) {
+             ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:292:3: note: Taking false branch
+  if (cinfo->progressive_mode) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:305:5: note: Loop condition is true.  Entering loop body
+    for (ci = 0; ci < cinfo->num_components; ci++) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:306:7: note: Taking true branch
+      if (!component_sent[ci])
+      ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:305:46: note: The value 1 is assigned to 'ci'
+    for (ci = 0; ci < cinfo->num_components; ci++) {
+                                             ^~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:305:18: note: Assuming 'ci' is < field 'num_components'
+    for (ci = 0; ci < cinfo->num_components; ci++) {
+                 ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:305:5: note: Loop condition is true.  Entering loop body
+    for (ci = 0; ci < cinfo->num_components; ci++) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jcmaster.c:306:11: note: Branch condition evaluates to a garbage value
+      if (!component_sent[ci])
+          ^~~~~~~~~~~~~~~~~~~
+3 warnings generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jcparam.c ===
+/workspace/libjpeg-turbo-2.0.90/jcparam.c:526:5: warning: Value stored to 'scanptr' is never read [deadcode.DeadStores]
+    scanptr = fill_a_scan(scanptr, 0, 1, 63, 1, 0);
+    ^         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcparam.c:526:5: note: Value stored to 'scanptr' is never read
+    scanptr = fill_a_scan(scanptr, 0, 1, 63, 1, 0);
+    ^         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcparam.c:537:5: warning: Value stored to 'scanptr' is never read [deadcode.DeadStores]
+    scanptr = fill_scans(scanptr, ncomps, 1, 63, 1, 0);
+    ^         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcparam.c:537:5: note: Value stored to 'scanptr' is never read
+    scanptr = fill_scans(scanptr, ncomps, 1, 63, 1, 0);
+    ^         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jctrans.c ===
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:329:26: warning: Array access results in an undefined pointer dereference [core.NullDereference]
+            buffer_ptr = buffer[ci][yindex + yoffset] + start_col;
+                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:305:16: note: Assuming 'ci' is >= field 'comps_in_scan'
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+               ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:305:3: note: Loop condition is false. Execution continues on line 314
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:314:41: note: Assuming 'yoffset' is < field 'MCU_rows_per_iMCU_row'
+  for (yoffset = coef->MCU_vert_offset; yoffset < coef->MCU_rows_per_iMCU_row;
+                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:314:3: note: Loop condition is true.  Entering loop body
+  for (yoffset = coef->MCU_vert_offset; yoffset < coef->MCU_rows_per_iMCU_row;
+  ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:316:39: note: Assuming 'MCU_col_num' is < field 'MCUs_per_row'
+    for (MCU_col_num = coef->mcu_ctr; MCU_col_num < cinfo->MCUs_per_row;
+                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:316:5: note: Loop condition is true.  Entering loop body
+    for (MCU_col_num = coef->mcu_ctr; MCU_col_num < cinfo->MCUs_per_row;
+    ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:320:20: note: 'ci' is >= field 'comps_in_scan'
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+                   ^~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:320:7: note: Loop condition is false. Execution continues on line 350
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:350:11: note: Assuming the condition is false
+      if (!(*cinfo->entropy->encode_mcu) (cinfo, MCU_buffer)) {
+          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:350:7: note: Taking false branch
+      if (!(*cinfo->entropy->encode_mcu) (cinfo, MCU_buffer)) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:316:39: note: Assuming 'MCU_col_num' is < field 'MCUs_per_row'
+    for (MCU_col_num = coef->mcu_ctr; MCU_col_num < cinfo->MCUs_per_row;
+                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:316:5: note: Loop condition is true.  Entering loop body
+    for (MCU_col_num = coef->mcu_ctr; MCU_col_num < cinfo->MCUs_per_row;
+    ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:320:12: note: The value 0 is assigned to 'ci'
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+           ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:320:20: note: Assuming 'ci' is < field 'comps_in_scan'
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+                   ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:320:7: note: Loop condition is true.  Entering loop body
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:323:21: note: Assuming 'MCU_col_num' is >= 'last_MCU_col'
+        blockcnt = (MCU_col_num < last_MCU_col) ? compptr->MCU_width :
+                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:323:20: note: '?' condition is false
+        blockcnt = (MCU_col_num < last_MCU_col) ? compptr->MCU_width :
+                   ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:325:26: note: Assuming 'yindex' is < field 'MCU_height'
+        for (yindex = 0; yindex < compptr->MCU_height; yindex++) {
+                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:325:9: note: Loop condition is true.  Entering loop body
+        for (yindex = 0; yindex < compptr->MCU_height; yindex++) {
+        ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:326:15: note: Assuming 'last_iMCU_row' is > field 'iMCU_row_num'
+          if (coef->iMCU_row_num < last_iMCU_row ||
+              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:326:50: note: Left side of '||' is true
+          if (coef->iMCU_row_num < last_iMCU_row ||
+                                                 ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:329:26: note: Array access results in an undefined pointer dereference
+            buffer_ptr = buffer[ci][yindex + yoffset] + start_col;
+                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:344:38: warning: Array access results in an undefined pointer dereference [core.NullDereference]
+            MCU_buffer[blkn][0][0] = MCU_buffer[blkn - 1][0][0];
+                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:305:16: note: Assuming 'ci' is < field 'comps_in_scan'
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+               ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:305:3: note: Loop condition is true.  Entering loop body
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:305:16: note: Assuming 'ci' is >= field 'comps_in_scan'
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+               ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:305:3: note: Loop condition is false. Execution continues on line 314
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:314:41: note: Assuming 'yoffset' is < field 'MCU_rows_per_iMCU_row'
+  for (yoffset = coef->MCU_vert_offset; yoffset < coef->MCU_rows_per_iMCU_row;
+                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:314:3: note: Loop condition is true.  Entering loop body
+  for (yoffset = coef->MCU_vert_offset; yoffset < coef->MCU_rows_per_iMCU_row;
+  ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:316:39: note: Assuming 'MCU_col_num' is < field 'MCUs_per_row'
+    for (MCU_col_num = coef->mcu_ctr; MCU_col_num < cinfo->MCUs_per_row;
+                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:316:5: note: Loop condition is true.  Entering loop body
+    for (MCU_col_num = coef->mcu_ctr; MCU_col_num < cinfo->MCUs_per_row;
+    ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:320:20: note: Assuming 'ci' is < field 'comps_in_scan'
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+                   ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:320:7: note: Loop condition is true.  Entering loop body
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:323:21: note: Assuming 'MCU_col_num' is >= 'last_MCU_col'
+        blockcnt = (MCU_col_num < last_MCU_col) ? compptr->MCU_width :
+                    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:323:20: note: '?' condition is false
+        blockcnt = (MCU_col_num < last_MCU_col) ? compptr->MCU_width :
+                   ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:325:26: note: Assuming 'yindex' is < field 'MCU_height'
+        for (yindex = 0; yindex < compptr->MCU_height; yindex++) {
+                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:325:9: note: Loop condition is true.  Entering loop body
+        for (yindex = 0; yindex < compptr->MCU_height; yindex++) {
+        ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:326:15: note: Assuming 'last_iMCU_row' is <= field 'iMCU_row_num'
+          if (coef->iMCU_row_num < last_iMCU_row ||
+              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:326:15: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:327:15: note: Assuming the condition is false
+              yindex + yoffset < compptr->last_row_height) {
+              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:326:11: note: Taking false branch
+          if (coef->iMCU_row_num < last_iMCU_row ||
+          ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:342:18: note: Assuming 'xindex' is < field 'MCU_width'
+          for (; xindex < compptr->MCU_width; xindex++) {
+                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:342:11: note: Loop condition is true.  Entering loop body
+          for (; xindex < compptr->MCU_width; xindex++) {
+          ^
+/workspace/libjpeg-turbo-2.0.90/jctrans.c:344:38: note: Array access results in an undefined pointer dereference
+            MCU_buffer[blkn][0][0] = MCU_buffer[blkn - 1][0][0];
+                                     ^~~~~~~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jdapistd.c ===
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:170:7: warning: Dereference of null pointer (loaded from variable 'width') [core.NullDereference]
+  if (*width == 0 || *xoffset + *width > cinfo->output_width)
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:163:7: note: Assuming field 'global_state' is equal to DSTATE_SCANNING
+  if (cinfo->global_state != DSTATE_SCANNING || cinfo->output_scanline != 0)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:163:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:163:49: note: Assuming field 'output_scanline' is equal to 0
+  if (cinfo->global_state != DSTATE_SCANNING || cinfo->output_scanline != 0)
+                                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:163:3: note: Taking false branch
+  if (cinfo->global_state != DSTATE_SCANNING || cinfo->output_scanline != 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:166:7: note: Assuming 'xoffset' is non-null
+  if (!xoffset || !width)
+      ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:166:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:166:19: note: Assuming 'width' is null
+  if (!xoffset || !width)
+                  ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:166:3: note: Taking true branch
+  if (!xoffset || !width)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:170:7: note: Dereference of null pointer (loaded from variable 'width')
+  if (*width == 0 || *xoffset + *width > cinfo->output_width)
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:170:22: warning: Dereference of null pointer (loaded from variable 'xoffset') [core.NullDereference]
+  if (*width == 0 || *xoffset + *width > cinfo->output_width)
+                     ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:163:7: note: Assuming field 'global_state' is equal to DSTATE_SCANNING
+  if (cinfo->global_state != DSTATE_SCANNING || cinfo->output_scanline != 0)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:163:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:163:49: note: Assuming field 'output_scanline' is equal to 0
+  if (cinfo->global_state != DSTATE_SCANNING || cinfo->output_scanline != 0)
+                                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:163:3: note: Taking false branch
+  if (cinfo->global_state != DSTATE_SCANNING || cinfo->output_scanline != 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:166:7: note: Assuming 'xoffset' is null
+  if (!xoffset || !width)
+      ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:166:16: note: Left side of '||' is true
+  if (!xoffset || !width)
+               ^
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:170:7: note: Assuming the condition is false
+  if (*width == 0 || *xoffset + *width > cinfo->output_width)
+      ^~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:170:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:170:22: note: Dereference of null pointer (loaded from variable 'xoffset')
+  if (*width == 0 || *xoffset + *width > cinfo->output_width)
+                     ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:201:19: warning: Dereference of null pointer (loaded from variable 'xoffset') [core.NullDereference]
+  input_xoffset = *xoffset;
+                  ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:163:7: note: Assuming field 'global_state' is equal to DSTATE_SCANNING
+  if (cinfo->global_state != DSTATE_SCANNING || cinfo->output_scanline != 0)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:163:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:163:49: note: Assuming field 'output_scanline' is equal to 0
+  if (cinfo->global_state != DSTATE_SCANNING || cinfo->output_scanline != 0)
+                                                ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:163:3: note: Taking false branch
+  if (cinfo->global_state != DSTATE_SCANNING || cinfo->output_scanline != 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:166:7: note: Assuming 'xoffset' is null
+  if (!xoffset || !width)
+      ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:166:16: note: Left side of '||' is true
+  if (!xoffset || !width)
+               ^
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:170:7: note: Assuming the condition is true
+  if (*width == 0 || *xoffset + *width > cinfo->output_width)
+      ^~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:170:19: note: Left side of '||' is true
+  if (*width == 0 || *xoffset + *width > cinfo->output_width)
+                  ^
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:174:7: note: Assuming the condition is false
+  if (*width == cinfo->output_width)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:174:3: note: Taking false branch
+  if (*width == cinfo->output_width)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:195:7: note: Assuming field 'comps_in_scan' is not equal to 1
+  if (cinfo->comps_in_scan == 1 && cinfo->num_components == 1)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:195:33: note: Left side of '&&' is false
+  if (cinfo->comps_in_scan == 1 && cinfo->num_components == 1)
+                                ^
+/workspace/libjpeg-turbo-2.0.90/jdapistd.c:201:19: note: Dereference of null pointer (loaded from variable 'xoffset')
+  input_xoffset = *xoffset;
+                  ^~~~~~~~
+3 warnings generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jdatadst.c ===
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:144:3: warning: Null pointer passed to 1st parameter expecting 'nonnull' [core.NonNullParamChecker]
+  MEMCOPY(nextbuffer, dest->buffer, dest->bufsize);
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jinclude.h:75:3: note: expanded from macro 'MEMCOPY'
+  memcpy((void *)(dest), (const void *)(src), (size_t)(size))
+  ^      ~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:139:3: note: Value assigned to 'nextbuffer'
+  nextbuffer = (JOCTET *)malloc(nextsize);
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:141:7: note: Assuming 'nextbuffer' is equal to NULL
+  if (nextbuffer == NULL)
+      ^~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:141:3: note: Taking true branch
+  if (nextbuffer == NULL)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:144:3: note: Null pointer passed to 1st parameter expecting 'nonnull'
+  MEMCOPY(nextbuffer, dest->buffer, dest->bufsize);
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jinclude.h:75:3: note: expanded from macro 'MEMCOPY'
+  memcpy((void *)(dest), (const void *)(src), (size_t)(size))
+  ^      ~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:281:7: warning: Dereference of null pointer (loaded from variable 'outbuffer') [core.NullDereference]
+  if (*outbuffer == NULL || *outsize == 0) {
+      ^~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:256:7: note: Assuming 'outbuffer' is equal to NULL
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+      ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:256:25: note: Left side of '||' is true
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+                        ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:262:7: note: Assuming field 'dest' is not equal to NULL
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+      ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:262:3: note: Taking false branch
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:266:14: note: Assuming field 'init_destination' is equal to init_mem_destination
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:266:10: note: Taking false branch
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+         ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:281:7: note: Dereference of null pointer (loaded from variable 'outbuffer')
+  if (*outbuffer == NULL || *outsize == 0) {
+      ^~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:281:29: warning: Dereference of null pointer (loaded from variable 'outsize') [core.NullDereference]
+  if (*outbuffer == NULL || *outsize == 0) {
+                            ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:256:7: note: Assuming 'outbuffer' is not equal to NULL
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+      ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:256:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:256:28: note: Assuming 'outsize' is equal to NULL
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+                           ^~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:256:3: note: Taking true branch
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:262:7: note: Assuming field 'dest' is not equal to NULL
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+      ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:262:3: note: Taking false branch
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:266:14: note: Assuming field 'init_destination' is equal to init_mem_destination
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:266:10: note: Taking false branch
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+         ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:281:7: note: Assuming the condition is false
+  if (*outbuffer == NULL || *outsize == 0) {
+      ^~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:281:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:281:29: note: Dereference of null pointer (loaded from variable 'outsize')
+  if (*outbuffer == NULL || *outsize == 0) {
+                            ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:286:14: warning: Dereference of null pointer (loaded from variable 'outsize') [core.NullDereference]
+    *outsize = OUTPUT_BUF_SIZE;
+     ~~~~~~~ ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:256:7: note: Assuming 'outbuffer' is not equal to NULL
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+      ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:256:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:256:28: note: Assuming 'outsize' is equal to NULL
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+                           ^~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:256:3: note: Taking true branch
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:262:7: note: Assuming field 'dest' is not equal to NULL
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+      ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:262:3: note: Taking false branch
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:266:14: note: Assuming field 'init_destination' is equal to init_mem_destination
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:266:10: note: Taking false branch
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+         ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:281:7: note: Assuming the condition is true
+  if (*outbuffer == NULL || *outsize == 0) {
+      ^~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:281:26: note: Left side of '||' is true
+  if (*outbuffer == NULL || *outsize == 0) {
+                         ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:284:9: note: Assuming field 'newbuffer' is not equal to NULL
+    if (dest->newbuffer == NULL)
+        ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:284:5: note: Taking false branch
+    if (dest->newbuffer == NULL)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst.c:286:14: note: Dereference of null pointer (loaded from variable 'outsize')
+    *outsize = OUTPUT_BUF_SIZE;
+     ~~~~~~~ ^
+4 warnings generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jdcoefct.c ===
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:226:24: warning: Array access results in an undefined pointer dereference [core.NullDereference]
+          buffer_ptr = buffer[ci][yindex + yoffset] + start_col;
+                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:203:16: note: Assuming 'ci' is >= field 'comps_in_scan'
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+               ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:203:3: note: Loop condition is false. Execution continues on line 216
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:216:41: note: Assuming 'yoffset' is < field 'MCU_rows_per_iMCU_row'
+  for (yoffset = coef->MCU_vert_offset; yoffset < coef->MCU_rows_per_iMCU_row;
+                                        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:216:3: note: Loop condition is true.  Entering loop body
+  for (yoffset = coef->MCU_vert_offset; yoffset < coef->MCU_rows_per_iMCU_row;
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:218:39: note: Assuming 'MCU_col_num' is < field 'MCUs_per_row'
+    for (MCU_col_num = coef->MCU_ctr; MCU_col_num < cinfo->MCUs_per_row;
+                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:218:5: note: Loop condition is true.  Entering loop body
+    for (MCU_col_num = coef->MCU_ctr; MCU_col_num < cinfo->MCUs_per_row;
+    ^
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:222:20: note: 'ci' is >= field 'comps_in_scan'
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+                   ^~
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:222:7: note: Loop condition is false. Execution continues on line 232
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:232:11: note: Assuming field 'insufficient_data' is not equal to 0
+      if (!cinfo->entropy->insufficient_data)
+          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:232:7: note: Taking false branch
+      if (!cinfo->entropy->insufficient_data)
+      ^
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:235:11: note: Assuming the condition is false
+      if (!(*cinfo->entropy->decode_mcu) (cinfo, coef->MCU_buffer)) {
+          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:235:7: note: Taking false branch
+      if (!(*cinfo->entropy->decode_mcu) (cinfo, coef->MCU_buffer)) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:218:39: note: Assuming 'MCU_col_num' is < field 'MCUs_per_row'
+    for (MCU_col_num = coef->MCU_ctr; MCU_col_num < cinfo->MCUs_per_row;
+                                      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:218:5: note: Loop condition is true.  Entering loop body
+    for (MCU_col_num = coef->MCU_ctr; MCU_col_num < cinfo->MCUs_per_row;
+    ^
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:222:12: note: The value 0 is assigned to 'ci'
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+           ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:222:20: note: Assuming 'ci' is < field 'comps_in_scan'
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+                   ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:222:7: note: Loop condition is true.  Entering loop body
+      for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:225:26: note: Assuming 'yindex' is < field 'MCU_height'
+        for (yindex = 0; yindex < compptr->MCU_height; yindex++) {
+                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:225:9: note: Loop condition is true.  Entering loop body
+        for (yindex = 0; yindex < compptr->MCU_height; yindex++) {
+        ^
+/workspace/libjpeg-turbo-2.0.90/jdcoefct.c:226:24: note: Array access results in an undefined pointer dereference
+          buffer_ptr = buffer[ci][yindex + yoffset] + start_col;
+                       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jdhuff.c ===
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:176:14: warning: Array access (via field 'bits') results in a null pointer dereference [core.NullDereference]
+    i = (int)htbl->bits[l];
+             ^
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:88:7: note: Assuming field 'Ss' is equal to 0
+  if (cinfo->Ss != 0 || cinfo->Se != DCTSIZE2 - 1 ||
+      ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:88:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:88:25: note: Assuming the condition is false
+  if (cinfo->Ss != 0 || cinfo->Se != DCTSIZE2 - 1 ||
+                        ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:88:7: note: Left side of '||' is false
+  if (cinfo->Ss != 0 || cinfo->Se != DCTSIZE2 - 1 ||
+      ^
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:89:7: note: Assuming field 'Ah' is equal to 0
+      cinfo->Ah != 0 || cinfo->Al != 0)
+      ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:88:7: note: Left side of '||' is false
+  if (cinfo->Ss != 0 || cinfo->Se != DCTSIZE2 - 1 ||
+      ^
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:89:25: note: Assuming field 'Al' is equal to 0
+      cinfo->Ah != 0 || cinfo->Al != 0)
+                        ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:88:3: note: Taking false branch
+  if (cinfo->Ss != 0 || cinfo->Se != DCTSIZE2 - 1 ||
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:92:16: note: Assuming 'ci' is < field 'comps_in_scan'
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+               ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:92:3: note: Loop condition is true.  Entering loop body
+  for (ci = 0; ci < cinfo->comps_in_scan; ci++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:94:5: note: Value assigned to 'dctbl'
+    dctbl = compptr->dc_tbl_no;
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:99:42: note: Passing value via 3rd parameter 'tblno'
+    jpeg_make_d_derived_tbl(cinfo, TRUE, dctbl, pdtbl);
+                                         ^~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:99:5: note: Calling 'jpeg_make_d_derived_tbl'
+    jpeg_make_d_derived_tbl(cinfo, TRUE, dctbl, pdtbl);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:157:7: note: Assuming 'tblno' is >= 0
+  if (tblno < 0 || tblno >= NUM_HUFF_TBLS)
+      ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:157:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:157:20: note: Assuming 'tblno' is < NUM_HUFF_TBLS
+  if (tblno < 0 || tblno >= NUM_HUFF_TBLS)
+                   ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:157:3: note: Taking false branch
+  if (tblno < 0 || tblno >= NUM_HUFF_TBLS)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:160:5: note: 'isDC' is 1
+    isDC ? cinfo->dc_huff_tbl_ptrs[tblno] : cinfo->ac_huff_tbl_ptrs[tblno];
+    ^~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:160:5: note: '?' condition is true
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:159:3: note: Value assigned to 'htbl'
+  htbl =
+  ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:161:7: note: Assuming 'htbl' is equal to NULL
+  if (htbl == NULL)
+      ^~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:161:3: note: Taking true branch
+  if (htbl == NULL)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:165:7: note: Assuming the condition is false
+  if (*pdtbl == NULL)
+      ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:165:3: note: Taking false branch
+  if (*pdtbl == NULL)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:175:3: note: Loop condition is true.  Entering loop body
+  for (l = 1; l <= 16; l++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdhuff.c:176:14: note: Array access (via field 'bits') results in a null pointer dereference
+    i = (int)htbl->bits[l];
+             ^     ~~~~
+1 warning generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jdicc.c ===
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:92:17: warning: Dereference of null pointer (loaded from variable 'icc_data_ptr') [core.NullDereference]
+  *icc_data_ptr = NULL;         /* avoid confusion if FALSE return */
+   ~~~~~~~~~~~~ ^
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:87:7: note: Assuming 'icc_data_ptr' is equal to NULL
+  if (icc_data_ptr == NULL || icc_data_len == NULL)
+      ^~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:87:28: note: Left side of '||' is true
+  if (icc_data_ptr == NULL || icc_data_len == NULL)
+                           ^
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:89:7: note: Assuming field 'global_state' is >= DSTATE_READY
+  if (cinfo->global_state < DSTATE_READY)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:89:3: note: Taking false branch
+  if (cinfo->global_state < DSTATE_READY)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:92:17: note: Dereference of null pointer (loaded from variable 'icc_data_ptr')
+  *icc_data_ptr = NULL;         /* avoid confusion if FALSE return */
+   ~~~~~~~~~~~~ ^
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:93:17: warning: Dereference of null pointer (loaded from variable 'icc_data_len') [core.NullDereference]
+  *icc_data_len = 0;
+   ~~~~~~~~~~~~ ^
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:87:7: note: Assuming 'icc_data_ptr' is not equal to NULL
+  if (icc_data_ptr == NULL || icc_data_len == NULL)
+      ^~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:87:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:87:31: note: Assuming 'icc_data_len' is equal to NULL
+  if (icc_data_ptr == NULL || icc_data_len == NULL)
+                              ^~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:87:3: note: Taking true branch
+  if (icc_data_ptr == NULL || icc_data_len == NULL)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:89:7: note: Assuming field 'global_state' is >= DSTATE_READY
+  if (cinfo->global_state < DSTATE_READY)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:89:3: note: Taking false branch
+  if (cinfo->global_state < DSTATE_READY)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdicc.c:93:17: note: Dereference of null pointer (loaded from variable 'icc_data_len')
+  *icc_data_len = 0;
+   ~~~~~~~~~~~~ ^
+2 warnings generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jquant1.c ===
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:258:51: warning: Division by zero [core.DivideZero]
+  return (int)(((JLONG)j * MAXJSAMPLE + maxj / 2) / maxj);
+                                                  ^
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:836:7: note: Assuming field 'out_color_components' is <= MAX_Q_COMPS
+  if (cinfo->out_color_components > MAX_Q_COMPS)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:836:3: note: Taking false branch
+  if (cinfo->out_color_components > MAX_Q_COMPS)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:839:7: note: Assuming the condition is false
+  if (cinfo->desired_number_of_colors > (MAXJSAMPLE + 1))
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:839:3: note: Taking false branch
+  if (cinfo->desired_number_of_colors > (MAXJSAMPLE + 1))
+  ^
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:843:3: note: Calling 'create_colormap'
+  create_colormap(cinfo);
+  ^~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:288:7: note: Assuming field 'out_color_components' is not equal to 3
+  if (cinfo->out_color_components == 3)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:288:3: note: Taking false branch
+  if (cinfo->out_color_components == 3)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:307:15: note: Assuming 'i' is < field 'out_color_components'
+  for (i = 0; i < cinfo->out_color_components; i++) {
+              ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:307:3: note: Loop condition is true.  Entering loop body
+  for (i = 0; i < cinfo->out_color_components; i++) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:311:5: note: Loop condition is true.  Entering loop body
+    for (j = 0; j < nci; j++) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:313:39: note: Passing the value 0 via 4th parameter 'maxj'
+      val = output_value(cinfo, i, j, nci - 1);
+                                      ^~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:313:13: note: Calling 'output_value'
+      val = output_value(cinfo, i, j, nci - 1);
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jquant1.c:258:51: note: Division by zero
+  return (int)(((JLONG)j * MAXJSAMPLE + maxj / 2) / maxj);
+               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+1 warning generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jquant2.c ===
+/workspace/libjpeg-turbo-2.0.90/jquant2.c:511:67: warning: Division by zero [core.DivideZero]
+  cinfo->colormap[0][icolor] = (JSAMPLE)((c0total + (total >> 1)) / total);
+                                                                  ^
+/workspace/libjpeg-turbo-2.0.90/jquant2.c:1123:3: note: Calling 'select_colors'
+  select_colors(cinfo, cquantize->desired);
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jquant2.c:541:3: note: Loop condition is true.  Entering loop body
+  for (i = 0; i < numboxes; i++)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jquant2.c:542:5: note: Calling 'compute_color'
+    compute_color(cinfo, &boxlist[i], i);
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jquant2.c:489:3: note: 'total' initialized to 0
+  long total = 0;
+  ^~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jquant2.c:498:20: note: Assuming 'c0' is > 'c0max'
+  for (c0 = c0min; c0 <= c0max; c0++)
+                   ^~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jquant2.c:498:3: note: Loop condition is false. Execution continues on line 511
+  for (c0 = c0min; c0 <= c0max; c0++)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jquant2.c:511:67: note: Division by zero
+  cinfo->colormap[0][icolor] = (JSAMPLE)((c0total + (total >> 1)) / total);
+                                         ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~
+1 warning generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jmemmgr.c ===
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:400:17: warning: Access to field 'next' results in a dereference of a null pointer (loaded from variable 'hdr_ptr') [core.NullDereference]
+  hdr_ptr->next = mem->large_list[pool_id];
+                ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:653:38: note: Assuming 'sptr' is equal to NULL
+  for (sptr = mem->virt_sarray_list; sptr != NULL; sptr = sptr->next) {
+                                     ^~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:653:3: note: Loop condition is false. Execution continues on line 665
+  for (sptr = mem->virt_sarray_list; sptr != NULL; sptr = sptr->next) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:665:38: note: Assuming 'bptr' is not equal to NULL
+  for (bptr = mem->virt_barray_list; bptr != NULL; bptr = bptr->next) {
+                                     ^~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:665:3: note: Loop condition is true.  Entering loop body
+  for (bptr = mem->virt_barray_list; bptr != NULL; bptr = bptr->next) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:666:9: note: Assuming field 'mem_buffer' is equal to NULL
+    if (bptr->mem_buffer == NULL) { /* if not realized yet */
+        ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:666:5: note: Taking true branch
+    if (bptr->mem_buffer == NULL) { /* if not realized yet */
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:672:7: note: Taking false branch
+      if (SIZE_MAX - maximum_space < new_space)
+      ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:665:38: note: Assuming 'bptr' is equal to NULL
+  for (bptr = mem->virt_barray_list; bptr != NULL; bptr = bptr->next) {
+                                     ^~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:665:3: note: Loop condition is false. Execution continues on line 678
+  for (bptr = mem->virt_barray_list; bptr != NULL; bptr = bptr->next) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:678:7: note: Assuming 'space_per_minheight' is > 0
+  if (space_per_minheight <= 0)
+      ^~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:678:3: note: Taking false branch
+  if (space_per_minheight <= 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:689:7: note: Assuming 'avail_mem' is < 'maximum_space'
+  if (avail_mem >= maximum_space)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:689:3: note: Taking false branch
+  if (avail_mem >= maximum_space)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:696:9: note: Assuming 'max_minheights' is <= 0
+    if (max_minheights <= 0)
+        ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:696:5: note: Taking true branch
+    if (max_minheights <= 0)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:702:3: note: Loop condition is false. Execution continues on line 726
+  for (sptr = mem->virt_sarray_list; sptr != NULL; sptr = sptr->next) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:726:38: note: 'bptr' is not equal to NULL
+  for (bptr = mem->virt_barray_list; bptr != NULL; bptr = bptr->next) {
+                                     ^~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:726:3: note: Loop condition is true.  Entering loop body
+  for (bptr = mem->virt_barray_list; bptr != NULL; bptr = bptr->next) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:727:15: note: Field 'mem_buffer' is equal to NULL
+    if (bptr->mem_buffer == NULL) { /* if not realized yet */
+              ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:727:5: note: Taking true branch
+    if (bptr->mem_buffer == NULL) { /* if not realized yet */
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:729:11: note: Assuming 'minheights' is <= 'max_minheights'
+      if (minheights <= max_minheights) {
+          ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:729:7: note: Taking true branch
+      if (minheights <= max_minheights) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:741:26: note: Calling 'alloc_barray'
+      bptr->mem_buffer = alloc_barray(cinfo, JPOOL_IMAGE,
+                         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:505:3: note: Taking false branch
+  if ((sizeof(JBLOCK) % ALIGN_SIZE) != 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:511:7: note: Assuming 'ltemp' is > 0
+  if (ltemp <= 0)
+      ^~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:511:3: note: Taking false branch
+  if (ltemp <= 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:513:7: note: Assuming 'ltemp' is >= 'numrows'
+  if (ltemp < (long)numrows)
+      ^~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:513:3: note: Taking false branch
+  if (ltemp < (long)numrows)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:525:10: note: Assuming 'currow' is < 'numrows'
+  while (currow < numrows) {
+         ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:525:3: note: Loop condition is true.  Entering loop body
+  while (currow < numrows) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:526:20: note: '?' condition is false
+    rowsperchunk = MIN(rowsperchunk, numrows - currow);
+                   ^
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:527:28: note: Calling 'alloc_large'
+    workspace = (JBLOCKROW)alloc_large(cinfo, pool_id,
+                           ^~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:375:7: note: Assuming 'sizeofobject' is <= MAX_ALLOC_CHUNK
+  if (sizeofobject > MAX_ALLOC_CHUNK) {
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:375:3: note: Taking false branch
+  if (sizeofobject > MAX_ALLOC_CHUNK) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:383:7: note: Assuming the condition is false
+  if ((sizeof(large_pool_hdr) + sizeofobject + ALIGN_SIZE - 1) >
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:383:3: note: Taking false branch
+  if ((sizeof(large_pool_hdr) + sizeofobject + ALIGN_SIZE - 1) >
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:388:7: note: 'pool_id' is >= 0
+  if (pool_id < 0 || pool_id >= JPOOL_NUMPOOLS)
+      ^~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:388:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:388:22: note: 'pool_id' is < JPOOL_NUMPOOLS
+  if (pool_id < 0 || pool_id >= JPOOL_NUMPOOLS)
+                     ^~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:388:3: note: Taking false branch
+  if (pool_id < 0 || pool_id >= JPOOL_NUMPOOLS)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:391:3: note: Value assigned to 'hdr_ptr'
+  hdr_ptr = (large_pool_ptr)jpeg_get_large(cinfo, sizeofobject +
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:394:7: note: Assuming 'hdr_ptr' is equal to NULL
+  if (hdr_ptr == NULL)
+      ^~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:394:3: note: Taking true branch
+  if (hdr_ptr == NULL)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:400:17: note: Access to field 'next' results in a dereference of a null pointer (loaded from variable 'hdr_ptr')
+  hdr_ptr->next = mem->large_list[pool_id];
+  ~~~~~~~       ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:774:53: warning: Array access (via field 'mem_buffer') results in a null pointer dereference [core.NullDereference]
+                                            (void *)ptr->mem_buffer[i],
+                                                    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:829:7: note: Assuming 'end_row' is <= field 'rows_in_array'
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:829:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:829:39: note: Assuming 'num_rows' is <= field 'maxaccess'
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+                                      ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:829:7: note: Left side of '||' is false
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+      ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:830:7: note: Assuming field 'mem_buffer' is equal to NULL
+      ptr->mem_buffer == NULL)
+      ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:829:3: note: Taking true branch
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:834:7: note: Assuming 'start_row' is < field 'cur_start_row'
+  if (start_row < ptr->cur_start_row ||
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:834:38: note: Left side of '||' is true
+  if (start_row < ptr->cur_start_row ||
+                                     ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:836:9: note: Assuming field 'b_s_open' is not equal to 0
+    if (!ptr->b_s_open)
+        ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:836:5: note: Taking false branch
+    if (!ptr->b_s_open)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:839:9: note: Assuming field 'dirty' is not equal to 0
+    if (ptr->dirty) {
+        ^~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:839:5: note: Taking true branch
+    if (ptr->dirty) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:840:7: note: Calling 'do_sarray_io'
+      do_sarray_io(cinfo, ptr, TRUE);
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:761:15: note: Assuming 'i' is < field 'rows_in_mem'
+  for (i = 0; i < (long)ptr->rows_in_mem; i += ptr->rowsperchunk) {
+              ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:761:3: note: Loop condition is true.  Entering loop body
+  for (i = 0; i < (long)ptr->rows_in_mem; i += ptr->rowsperchunk) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:763:12: note: Assuming the condition is true
+    rows = MIN((long)ptr->rowsperchunk, (long)ptr->rows_in_mem - i);
+           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:763:12: note: '?' condition is true
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:766:12: note: Assuming the condition is true
+    rows = MIN(rows, (long)ptr->first_undef_row - thisrow);
+           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:766:12: note: '?' condition is true
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:768:12: note: Assuming the condition is true
+    rows = MIN(rows, (long)ptr->rows_in_array - thisrow);
+           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:768:12: note: '?' condition is true
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:769:9: note: Assuming 'rows' is > 0
+    if (rows <= 0)              /* this chunk might be past end of file! */
+        ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:769:5: note: Taking false branch
+    if (rows <= 0)              /* this chunk might be past end of file! */
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:772:9: note: 'writing' is 1
+    if (writing)
+        ^~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:772:5: note: Taking true branch
+    if (writing)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:774:53: note: Array access (via field 'mem_buffer') results in a null pointer dereference
+                                            (void *)ptr->mem_buffer[i],
+                                                    ^    ~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:807:53: warning: Array access (via field 'mem_buffer') results in a null pointer dereference [core.NullDereference]
+                                            (void *)ptr->mem_buffer[i],
+                                                    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:913:7: note: Assuming 'end_row' is <= field 'rows_in_array'
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:913:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:913:39: note: Assuming 'num_rows' is <= field 'maxaccess'
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+                                      ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:913:7: note: Left side of '||' is false
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+      ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:914:7: note: Assuming field 'mem_buffer' is equal to NULL
+      ptr->mem_buffer == NULL)
+      ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:913:3: note: Taking true branch
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:918:7: note: Assuming 'start_row' is < field 'cur_start_row'
+  if (start_row < ptr->cur_start_row ||
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:918:38: note: Left side of '||' is true
+  if (start_row < ptr->cur_start_row ||
+                                     ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:920:9: note: Assuming field 'b_s_open' is not equal to 0
+    if (!ptr->b_s_open)
+        ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:920:5: note: Taking false branch
+    if (!ptr->b_s_open)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:923:9: note: Assuming field 'dirty' is not equal to 0
+    if (ptr->dirty) {
+        ^~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:923:5: note: Taking true branch
+    if (ptr->dirty) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:924:7: note: Calling 'do_barray_io'
+      do_barray_io(cinfo, ptr, TRUE);
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:794:15: note: Assuming 'i' is < field 'rows_in_mem'
+  for (i = 0; i < (long)ptr->rows_in_mem; i += ptr->rowsperchunk) {
+              ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:794:3: note: Loop condition is true.  Entering loop body
+  for (i = 0; i < (long)ptr->rows_in_mem; i += ptr->rowsperchunk) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:796:12: note: Assuming the condition is true
+    rows = MIN((long)ptr->rowsperchunk, (long)ptr->rows_in_mem - i);
+           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:796:12: note: '?' condition is true
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:799:12: note: Assuming the condition is true
+    rows = MIN(rows, (long)ptr->first_undef_row - thisrow);
+           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:799:12: note: '?' condition is true
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:801:12: note: Assuming the condition is true
+    rows = MIN(rows, (long)ptr->rows_in_array - thisrow);
+           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:801:12: note: '?' condition is true
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:282:26: note: expanded from macro 'MIN'
+#define MIN(a, b)       ((a) < (b) ? (a) : (b))
+                         ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:802:9: note: Assuming 'rows' is > 0
+    if (rows <= 0)              /* this chunk might be past end of file! */
+        ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:802:5: note: Taking false branch
+    if (rows <= 0)              /* this chunk might be past end of file! */
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:805:9: note: 'writing' is 1
+    if (writing)
+        ^~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:805:5: note: Taking true branch
+    if (writing)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:807:53: note: Array access (via field 'mem_buffer') results in a null pointer dereference
+                                            (void *)ptr->mem_buffer[i],
+                                                    ^    ~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:886:27: warning: Array access (via field 'mem_buffer') results in a null pointer dereference [core.NullDereference]
+        jzero_far((void *)ptr->mem_buffer[undef_row], bytesperrow);
+                          ^    ~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:829:7: note: Assuming 'end_row' is <= field 'rows_in_array'
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:829:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:829:39: note: Assuming 'num_rows' is <= field 'maxaccess'
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+                                      ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:829:7: note: Left side of '||' is false
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+      ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:830:7: note: Assuming field 'mem_buffer' is equal to NULL
+      ptr->mem_buffer == NULL)
+      ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:829:3: note: Taking true branch
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:834:7: note: Assuming 'start_row' is >= field 'cur_start_row'
+  if (start_row < ptr->cur_start_row ||
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:834:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:835:7: note: Assuming the condition is false
+      end_row > ptr->cur_start_row + ptr->rows_in_mem) {
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:834:3: note: Taking false branch
+  if (start_row < ptr->cur_start_row ||
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:871:7: note: Assuming 'end_row' is > field 'first_undef_row'
+  if (ptr->first_undef_row < end_row) {
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:871:3: note: Taking true branch
+  if (ptr->first_undef_row < end_row) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:872:9: note: Assuming 'start_row' is <= field 'first_undef_row'
+    if (ptr->first_undef_row < start_row) {
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:872:5: note: Taking false branch
+    if (ptr->first_undef_row < start_row) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:879:9: note: Assuming 'writable' is 0
+    if (writable)
+        ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:879:5: note: Taking false branch
+    if (writable)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:881:9: note: Assuming field 'pre_zero' is not equal to 0
+    if (ptr->pre_zero) {
+        ^~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:881:5: note: Taking true branch
+    if (ptr->pre_zero) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:885:14: note: Assuming 'undef_row' is < 'end_row'
+      while (undef_row < end_row) {
+             ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:885:7: note: Loop condition is true.  Entering loop body
+      while (undef_row < end_row) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:886:27: note: Array access (via field 'mem_buffer') results in a null pointer dereference
+        jzero_far((void *)ptr->mem_buffer[undef_row], bytesperrow);
+                          ^    ~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:970:27: warning: Array access (via field 'mem_buffer') results in a null pointer dereference [core.NullDereference]
+        jzero_far((void *)ptr->mem_buffer[undef_row], bytesperrow);
+                          ^    ~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:913:7: note: Assuming 'end_row' is <= field 'rows_in_array'
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:913:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:913:39: note: Assuming 'num_rows' is <= field 'maxaccess'
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+                                      ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:913:7: note: Left side of '||' is false
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+      ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:914:7: note: Assuming field 'mem_buffer' is equal to NULL
+      ptr->mem_buffer == NULL)
+      ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:913:3: note: Taking true branch
+  if (end_row > ptr->rows_in_array || num_rows > ptr->maxaccess ||
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:918:7: note: Assuming 'start_row' is >= field 'cur_start_row'
+  if (start_row < ptr->cur_start_row ||
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:918:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:919:7: note: Assuming the condition is false
+      end_row > ptr->cur_start_row + ptr->rows_in_mem) {
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:918:3: note: Taking false branch
+  if (start_row < ptr->cur_start_row ||
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:955:7: note: Assuming 'end_row' is > field 'first_undef_row'
+  if (ptr->first_undef_row < end_row) {
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:955:3: note: Taking true branch
+  if (ptr->first_undef_row < end_row) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:956:9: note: Assuming 'start_row' is <= field 'first_undef_row'
+    if (ptr->first_undef_row < start_row) {
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:956:5: note: Taking false branch
+    if (ptr->first_undef_row < start_row) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:963:9: note: Assuming 'writable' is 0
+    if (writable)
+        ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:963:5: note: Taking false branch
+    if (writable)
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:965:9: note: Assuming field 'pre_zero' is not equal to 0
+    if (ptr->pre_zero) {
+        ^~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:965:5: note: Taking true branch
+    if (ptr->pre_zero) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:969:14: note: Assuming 'undef_row' is < 'end_row'
+      while (undef_row < end_row) {
+             ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:969:7: note: Loop condition is true.  Entering loop body
+      while (undef_row < end_row) {
+      ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:970:27: note: Array access (via field 'mem_buffer') results in a null pointer dereference
+        jzero_far((void *)ptr->mem_buffer[undef_row], bytesperrow);
+                          ^    ~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1127:24: warning: Dereference of null pointer [core.NullDereference]
+  mem->pub.alloc_small = alloc_small;
+  ~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1104:3: note: Taking false branch
+  if ((ALIGN_SIZE & (ALIGN_SIZE - 1)) != 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1112:7: note: 'test_mac' is equal to MAX_ALLOC_CHUNK
+  if ((long)test_mac != MAX_ALLOC_CHUNK ||
+      ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1112:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1112:3: note: Taking false branch
+  if ((long)test_mac != MAX_ALLOC_CHUNK ||
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1119:3: note: Value assigned to 'mem'
+  mem = (my_mem_ptr)jpeg_get_small(cinfo, sizeof(my_memory_mgr));
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1121:7: note: Assuming 'mem' is equal to NULL
+  if (mem == NULL) {
+      ^~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1121:3: note: Taking true branch
+  if (mem == NULL) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jmemmgr.c:1127:24: note: Dereference of null pointer
+  mem->pub.alloc_small = alloc_small;
+  ~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~
+6 warnings generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jcarith.c ===
+/workspace/libjpeg-turbo-2.0.90/jcarith.c:491:11: warning: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v' [deadcode.DeadStores]
+      if (v >>= cinfo->Al) break;
+          ^     ~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcarith.c:491:11: note: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v'
+      if (v >>= cinfo->Al) break;
+          ^     ~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcarith.c:494:11: warning: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v' [deadcode.DeadStores]
+      if (v >>= cinfo->Al) break;
+          ^     ~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcarith.c:494:11: note: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v'
+      if (v >>= cinfo->Al) break;
+          ^     ~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcarith.c:625:11: warning: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v' [deadcode.DeadStores]
+      if (v >>= cinfo->Al) break;
+          ^     ~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcarith.c:625:11: note: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v'
+      if (v >>= cinfo->Al) break;
+          ^     ~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcarith.c:628:11: warning: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v' [deadcode.DeadStores]
+      if (v >>= cinfo->Al) break;
+          ^     ~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcarith.c:628:11: note: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v'
+      if (v >>= cinfo->Al) break;
+          ^     ~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcarith.c:634:11: warning: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v' [deadcode.DeadStores]
+      if (v >>= cinfo->Ah) break;
+          ^     ~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcarith.c:634:11: note: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v'
+      if (v >>= cinfo->Ah) break;
+          ^     ~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcarith.c:637:11: warning: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v' [deadcode.DeadStores]
+      if (v >>= cinfo->Ah) break;
+          ^     ~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jcarith.c:637:11: note: Although the value stored to 'v' is used in the enclosing expression, the value is never actually read from 'v'
+      if (v >>= cinfo->Ah) break;
+          ^     ~~~~~~~~~
+6 warnings generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/turbojpeg.c ===
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:717:13: warning: Assigned value is garbage or undefined [core.uninitialized.Assign]
+  *jpegSize = size;
+            ^ ~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:705:3: note: 'size' declared without an initial value
+  unsigned long size;
+  ^~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:707:7: note: Assuming the condition is false
+  if (flags & TJ_YUV) {
+      ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:707:3: note: Taking false branch
+  if (flags & TJ_YUV) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:713:14: note: Calling 'tjCompress2'
+    retval = tjCompress2(handle, srcBuf, width, pitch, height,
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:643:3: note: Assuming 'this' is null
+  GET_CINSTANCE(handle)
+  ^~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:198:7: note: expanded from macro 'GET_CINSTANCE'
+  if (!this) { \
+      ^~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:643:3: note: Taking true branch
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:198:3: note: expanded from macro 'GET_CINSTANCE'
+  if (!this) { \
+  ^
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:643:3: note: Returning without writing to '*jpegSize'
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:200:5: note: expanded from macro 'GET_CINSTANCE'
+    return -1; \
+    ^
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:713:14: note: Returning from 'tjCompress2'
+    retval = tjCompress2(handle, srcBuf, width, pitch, height,
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:717:13: note: Assigned value is garbage or undefined
+  *jpegSize = size;
+            ^ ~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:1286:3: warning: Value stored to 'width' is never read [deadcode.DeadStores]
+  width = scaledw;  height = scaledh;
+  ^       ~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:1286:3: note: Value stored to 'width' is never read
+  width = scaledw;  height = scaledh;
+  ^       ~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:1286:21: warning: Value stored to 'height' is never read [deadcode.DeadStores]
+  width = scaledw;  height = scaledh;
+                    ^        ~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:1286:21: note: Value stored to 'height' is never read
+  width = scaledw;  height = scaledh;
+                    ^        ~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:1634:3: warning: Value stored to 'width' is never read [deadcode.DeadStores]
+  width = scaledw;  height = scaledh;
+  ^       ~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:1634:3: note: Value stored to 'width' is never read
+  width = scaledw;  height = scaledh;
+  ^       ~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:1634:21: warning: Value stored to 'height' is never read [deadcode.DeadStores]
+  width = scaledw;  height = scaledh;
+                    ^        ~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/turbojpeg.c:1634:21: note: Value stored to 'height' is never read
+  width = scaledw;  height = scaledh;
+                    ^        ~~~~~~~
+5 warnings generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c ===
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:104:3: warning: Null pointer passed to 1st parameter expecting 'nonnull' [core.NonNullParamChecker]
+  MEMCOPY(nextbuffer, dest->buffer, dest->bufsize);
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jinclude.h:75:3: note: expanded from macro 'MEMCOPY'
+  memcpy((void *)(dest), (const void *)(src), (size_t)(size))
+  ^      ~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:95:7: note: Assuming field 'alloc' is not equal to 0
+  if (!dest->alloc) ERREXIT(cinfo, JERR_BUFFER_SIZE);
+      ^~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:95:3: note: Taking false branch
+  if (!dest->alloc) ERREXIT(cinfo, JERR_BUFFER_SIZE);
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:99:3: note: Value assigned to 'nextbuffer'
+  nextbuffer = (JOCTET *)malloc(nextsize);
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:101:7: note: Assuming 'nextbuffer' is equal to NULL
+  if (nextbuffer == NULL)
+      ^~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:101:3: note: Taking true branch
+  if (nextbuffer == NULL)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:104:3: note: Null pointer passed to 1st parameter expecting 'nonnull'
+  MEMCOPY(nextbuffer, dest->buffer, dest->bufsize);
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jinclude.h:75:3: note: expanded from macro 'MEMCOPY'
+  memcpy((void *)(dest), (const void *)(src), (size_t)(size))
+  ^      ~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:181:23: warning: Dereference of null pointer (loaded from variable 'outbuffer') [core.NullDereference]
+  if (dest->buffer == *outbuffer && *outbuffer != NULL && alloc)
+                      ^~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:7: note: Assuming 'outbuffer' is equal to NULL
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+      ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:25: note: Left side of '||' is true
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+                        ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:163:7: note: Assuming field 'dest' is not equal to NULL
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+      ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:163:3: note: Taking false branch
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:170:14: note: Assuming field 'init_destination' is equal to init_mem_destination
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:170:10: note: Taking false branch
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+         ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:181:23: note: Dereference of null pointer (loaded from variable 'outbuffer')
+  if (dest->buffer == *outbuffer && *outbuffer != NULL && alloc)
+                      ^~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:187:29: warning: Dereference of null pointer (loaded from variable 'outsize') [core.NullDereference]
+  if (*outbuffer == NULL || *outsize == 0) {
+                            ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:7: note: Assuming 'outbuffer' is not equal to NULL
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+      ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:28: note: Assuming 'outsize' is equal to NULL
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+                           ^~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:3: note: Taking true branch
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:163:7: note: Assuming field 'dest' is not equal to NULL
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+      ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:163:3: note: Taking false branch
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:170:14: note: Assuming field 'init_destination' is equal to init_mem_destination
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:170:10: note: Taking false branch
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+         ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:181:7: note: Assuming the condition is false
+  if (dest->buffer == *outbuffer && *outbuffer != NULL && alloc)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:181:34: note: Left side of '&&' is false
+  if (dest->buffer == *outbuffer && *outbuffer != NULL && alloc)
+                                 ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:187:7: note: Assuming the condition is false
+  if (*outbuffer == NULL || *outsize == 0) {
+      ^~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:187:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:187:29: note: Dereference of null pointer (loaded from variable 'outsize')
+  if (*outbuffer == NULL || *outsize == 0) {
+                            ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:193:16: warning: Dereference of null pointer (loaded from variable 'outsize') [core.NullDereference]
+      *outsize = OUTPUT_BUF_SIZE;
+       ~~~~~~~ ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:7: note: Assuming 'outbuffer' is not equal to NULL
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+      ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:28: note: Assuming 'outsize' is equal to NULL
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+                           ^~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:3: note: Taking true branch
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:163:7: note: Assuming field 'dest' is not equal to NULL
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+      ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:163:3: note: Taking false branch
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:170:14: note: Assuming field 'init_destination' is equal to init_mem_destination
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:170:10: note: Taking false branch
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+         ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:181:7: note: Assuming the condition is false
+  if (dest->buffer == *outbuffer && *outbuffer != NULL && alloc)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:181:34: note: Left side of '&&' is false
+  if (dest->buffer == *outbuffer && *outbuffer != NULL && alloc)
+                                 ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:187:7: note: Assuming the condition is true
+  if (*outbuffer == NULL || *outsize == 0) {
+      ^~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:187:26: note: Left side of '||' is true
+  if (*outbuffer == NULL || *outsize == 0) {
+                         ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:188:9: note: Assuming 'alloc' is not equal to 0
+    if (alloc) {
+        ^~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:188:5: note: Taking true branch
+    if (alloc) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:191:11: note: Assuming field 'newbuffer' is not equal to NULL
+      if (dest->newbuffer == NULL)
+          ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:191:7: note: Taking false branch
+      if (dest->newbuffer == NULL)
+      ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:193:16: note: Dereference of null pointer (loaded from variable 'outsize')
+      *outsize = OUTPUT_BUF_SIZE;
+       ~~~~~~~ ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:200:21: warning: Dereference of null pointer (loaded from variable 'outsize') [core.NullDereference]
+    dest->bufsize = *outsize;
+                    ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:7: note: Assuming 'outbuffer' is not equal to NULL
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+      ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:28: note: Assuming 'outsize' is equal to NULL
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+                           ^~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:157:3: note: Taking true branch
+  if (outbuffer == NULL || outsize == NULL)     /* sanity check */
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:163:7: note: Assuming field 'dest' is not equal to NULL
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+      ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:163:3: note: Taking false branch
+  if (cinfo->dest == NULL) {    /* first time for this JPEG object? */
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:170:14: note: Assuming field 'init_destination' is equal to init_mem_destination
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:170:10: note: Taking false branch
+  } else if (cinfo->dest->init_destination != init_mem_destination) {
+         ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:181:7: note: Assuming the condition is false
+  if (dest->buffer == *outbuffer && *outbuffer != NULL && alloc)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:181:34: note: Left side of '&&' is false
+  if (dest->buffer == *outbuffer && *outbuffer != NULL && alloc)
+                                 ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:187:7: note: Assuming the condition is true
+  if (*outbuffer == NULL || *outsize == 0) {
+      ^~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:187:26: note: Left side of '||' is true
+  if (*outbuffer == NULL || *outsize == 0) {
+                         ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:188:9: note: Assuming 'alloc' is 0
+    if (alloc) {
+        ^~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:188:5: note: Taking false branch
+    if (alloc) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:199:8: note: 'reused' is 0
+  if (!reused)
+       ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:199:3: note: Taking true branch
+  if (!reused)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jdatadst-tj.c:200:21: note: Dereference of null pointer (loaded from variable 'outsize')
+    dest->bufsize = *outsize;
+                    ^~~~~~~~
+5 warnings generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/rdppm.c ===
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:719:73: warning: Division by zero [core.DivideZero]
+      source->rescale[val] = (JSAMPLE)((val * MAXJSAMPLE + half_maxval) /
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:558:7: note: Assuming the condition is false
+  if (getc(source->pub.input_file) != 'P')
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:558:3: note: Taking false branch
+  if (getc(source->pub.input_file) != 'P')
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:564:3: note: Control jumps to the 'default' case at line 570
+  switch (c) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:572:5: note:  Execution continues on line 576
+    break;
+    ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:578:3: note: Value assigned to 'maxval'
+  maxval = read_pbm_integer(cinfo, source->pub.input_file, 65535);
+  ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:580:7: note: Assuming 'w' is > 0
+  if (w <= 0 || h <= 0 || maxval <= 0) /* error check */
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:580:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:580:17: note: Assuming 'h' is > 0
+  if (w <= 0 || h <= 0 || maxval <= 0) /* error check */
+                ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:580:7: note: Left side of '||' is false
+  if (w <= 0 || h <= 0 || maxval <= 0) /* error check */
+      ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:580:27: note: Assuming 'maxval' is <= 0
+  if (w <= 0 || h <= 0 || maxval <= 0) /* error check */
+                          ^~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:580:3: note: Taking true branch
+  if (w <= 0 || h <= 0 || maxval <= 0) /* error check */
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:593:3: note: 'Default' branch taken. Execution continues on line 672
+  switch (c) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:672:16: note: Assuming field 'in_color_space' is equal to JCS_RGB
+  if (IsExtRGB(cinfo->in_color_space))
+      ~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/cdjpeg.h:158:4: note: expanded from macro 'IsExtRGB'
+  (cs == JCS_RGB || (cs >= JCS_EXT_RGB && cs <= JCS_EXT_ARGB))
+   ^~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:672:7: note: Left side of '||' is true
+  if (IsExtRGB(cinfo->in_color_space))
+      ^
+/workspace/libjpeg-turbo-2.0.90/cdjpeg.h:158:18: note: expanded from macro 'IsExtRGB'
+  (cs == JCS_RGB || (cs >= JCS_EXT_RGB && cs <= JCS_EXT_ARGB))
+                 ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:680:7: note: 'need_iobuffer' is 1
+  if (need_iobuffer) {
+      ^~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:680:3: note: Taking true branch
+  if (need_iobuffer) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:681:5: note: Taking false branch
+    if (c == '6')
+    ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:686:11: note: 'maxval' is <= 255
+        ((maxval <= 255) ? sizeof(U_CHAR) : (2 * sizeof(U_CHAR)));
+          ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:686:10: note: '?' condition is true
+        ((maxval <= 255) ? sizeof(U_CHAR) : (2 * sizeof(U_CHAR)));
+         ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:693:7: note: 'use_raw_buffer' is 0
+  if (use_raw_buffer) {
+      ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:693:3: note: Taking false branch
+  if (use_raw_buffer) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:708:7: note: 'need_rescale' is 1
+  if (need_rescale) {
+      ^~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:708:3: note: Taking true branch
+  if (need_rescale) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:714:51: note: 'maxval' is <= 255
+                                  (size_t)(((long)MAX(maxval, 255) + 1L) *
+                                                  ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:280:26: note: expanded from macro 'MAX'
+#define MAX(a, b)       ((a) > (b) ? (a) : (b))
+                         ^~~
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:714:51: note: '?' condition is false
+/workspace/libjpeg-turbo-2.0.90/jpegint.h:280:26: note: expanded from macro 'MAX'
+#define MAX(a, b)       ((a) > (b) ? (a) : (b))
+                         ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:717:5: note: Loop condition is true.  Entering loop body
+    for (val = 0; val <= (long)maxval; val++) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/rdppm.c:719:73: note: Division by zero
+      source->rescale[val] = (JSAMPLE)((val * MAXJSAMPLE + half_maxval) /
+                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+1 warning generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/cjpeg.c ===
+/workspace/libjpeg-turbo-2.0.90/cjpeg.c:647:3: warning: Value stored to 'file_index' is never read [deadcode.DeadStores]
+  file_index = parse_switches(&cinfo, argc, argv, 0, TRUE);
+  ^            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/cjpeg.c:647:3: note: Value stored to 'file_index' is never read
+  file_index = parse_switches(&cinfo, argc, argv, 0, TRUE);
+  ^            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+1 warning generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/rdgif.c ===
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:204:25: warning: The result of the left shift is undefined because the right operand is negative [core.UndefinedBinaryOperatorResult]
+  sinfo->clear_code = 1 << sinfo->input_code_size;
+                        ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:390:8: note: Assuming the condition is true
+  if (!ReadOK(source->pub.input_file, hdrbuf, 6))
+       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:46:4: note: expanded from macro 'ReadOK'
+  (JFREAD(file, buffer, len) == ((size_t)(len)))
+   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jinclude.h:86:3: note: expanded from macro 'JFREAD'
+  ((size_t)fread((void *)(buf), (size_t)1, (size_t)(sizeofbuf), (file)))
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:390:3: note: Taking false branch
+  if (!ReadOK(source->pub.input_file, hdrbuf, 6))
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:392:7: note: Assuming the condition is true
+  if (hdrbuf[0] != 'G' || hdrbuf[1] != 'I' || hdrbuf[2] != 'F')
+      ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:392:24: note: Left side of '||' is true
+  if (hdrbuf[0] != 'G' || hdrbuf[1] != 'I' || hdrbuf[2] != 'F')
+                       ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:398:8: note: Assuming the condition is false
+  if ((hdrbuf[3] != '8' || hdrbuf[4] != '7' || hdrbuf[5] != 'a') &&
+       ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:398:8: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:398:28: note: Assuming the condition is false
+  if ((hdrbuf[3] != '8' || hdrbuf[4] != '7' || hdrbuf[5] != 'a') &&
+                           ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:398:8: note: Left side of '||' is false
+  if ((hdrbuf[3] != '8' || hdrbuf[4] != '7' || hdrbuf[5] != 'a') &&
+       ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:398:48: note: Assuming the condition is false
+  if ((hdrbuf[3] != '8' || hdrbuf[4] != '7' || hdrbuf[5] != 'a') &&
+                                               ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:398:66: note: Left side of '&&' is false
+  if ((hdrbuf[3] != '8' || hdrbuf[4] != '7' || hdrbuf[5] != 'a') &&
+                                                                 ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:403:8: note: Assuming the condition is true
+  if (!ReadOK(source->pub.input_file, hdrbuf, 7))
+       ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:46:4: note: expanded from macro 'ReadOK'
+  (JFREAD(file, buffer, len) == ((size_t)(len)))
+   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jinclude.h:86:3: note: expanded from macro 'JFREAD'
+  ((size_t)fread((void *)(buf), (size_t)1, (size_t)(sizeofbuf), (file)))
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:403:3: note: Taking false branch
+  if (!ReadOK(source->pub.input_file, hdrbuf, 7))
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:409:7: note: Assuming 'aspectRatio' is equal to 0
+  if (aspectRatio != 0 && aspectRatio != 49)
+      ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:409:24: note: Left side of '&&' is false
+  if (aspectRatio != 0 && aspectRatio != 49)
+                       ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:419:7: note: Assuming the condition is false
+  if (BitSet(hdrbuf[4], COLORMAPFLAG)) {
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:64:34: note: expanded from macro 'BitSet'
+#define BitSet(byte, bit)       ((byte) & (bit))
+                                 ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:419:3: note: Taking false branch
+  if (BitSet(hdrbuf[4], COLORMAPFLAG)) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:427:3: note: Loop condition is true.  Entering loop body
+  for (;;) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:428:9: note: Calling 'ReadByte'
+    c = ReadByte(source);
+        ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:145:7: note: Assuming the condition is false
+  if ((c = getc(infile)) == EOF)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:145:3: note: Taking false branch
+  if ((c = getc(infile)) == EOF)
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:147:3: note: Returning without writing to 'sinfo->input_code_size'
+  return c;
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:428:9: note: Returning from 'ReadByte'
+    c = ReadByte(source);
+        ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:430:9: note: Assuming the condition is false
+    if (c == ';')               /* GIF terminator?? */
+        ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:430:5: note: Taking false branch
+    if (c == ';')               /* GIF terminator?? */
+    ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:433:9: note: Assuming the condition is false
+    if (c == '!') {             /* Extension */
+        ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:433:5: note: Taking false branch
+    if (c == '!') {             /* Extension */
+    ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:438:9: note: Assuming the condition is false
+    if (c != ',') {             /* Not an image separator? */
+        ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:438:5: note: Taking false branch
+    if (c != ',') {             /* Not an image separator? */
+    ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:444:10: note: Assuming the condition is true
+    if (!ReadOK(source->pub.input_file, hdrbuf, 9))
+         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:46:4: note: expanded from macro 'ReadOK'
+  (JFREAD(file, buffer, len) == ((size_t)(len)))
+   ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jinclude.h:86:3: note: expanded from macro 'JFREAD'
+  ((size_t)fread((void *)(buf), (size_t)1, (size_t)(sizeofbuf), (file)))
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:444:5: note: Taking false branch
+    if (!ReadOK(source->pub.input_file, hdrbuf, 9))
+    ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:449:30: note: Assuming the condition is false
+    source->is_interlaced = (BitSet(hdrbuf[8], INTERLACE) != 0);
+                             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:64:33: note: expanded from macro 'BitSet'
+#define BitSet(byte, bit)       ((byte) & (bit))
+                                ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:454:9: note: Assuming the condition is false
+    if (BitSet(hdrbuf[8], COLORMAPFLAG)) {
+        ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:64:34: note: expanded from macro 'BitSet'
+#define BitSet(byte, bit)       ((byte) & (bit))
+                                 ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:454:5: note: Taking false branch
+    if (BitSet(hdrbuf[8], COLORMAPFLAG)) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:459:31: note: Calling 'ReadByte'
+    source->input_code_size = ReadByte(source); /* get min-code-size byte */
+                              ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:145:8: note: Value assigned to 'c'
+  if ((c = getc(infile)) == EOF)
+       ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:145:7: note: Assuming the condition is true
+  if ((c = getc(infile)) == EOF)
+      ^~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:145:3: note: Taking true branch
+  if ((c = getc(infile)) == EOF)
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:147:3: note: Returning without writing to 'sinfo->input_code_size'
+  return c;
+  ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:147:3: note: Returning the value -1 (loaded from 'c')
+  return c;
+  ^~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:459:31: note: Returning from 'ReadByte'
+    source->input_code_size = ReadByte(source); /* get min-code-size byte */
+                              ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:459:5: note: The value -1 is assigned to field 'input_code_size'
+    source->input_code_size = ReadByte(source); /* get min-code-size byte */
+    ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:460:17: note: Field 'input_code_size' is < 2
+    if (source->input_code_size < 2 || source->input_code_size > 8)
+                ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:460:37: note: Left side of '||' is true
+    if (source->input_code_size < 2 || source->input_code_size > 8)
+                                    ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:466:5: note:  Execution continues on line 471
+    break;
+    ^
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:479:3: note: Calling 'InitLZWCode'
+  InitLZWCode(source);
+  ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:204:25: note: The result of the left shift is undefined because the right operand is negative
+  sinfo->clear_code = 1 << sinfo->input_code_size;
+                        ^  ~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:405:3: warning: Value stored to 'width' is never read [deadcode.DeadStores]
+  width = LM_to_uint(hdrbuf, 0);
+  ^       ~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:405:3: note: Value stored to 'width' is never read
+  width = LM_to_uint(hdrbuf, 0);
+  ^       ~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:406:3: warning: Value stored to 'height' is never read [deadcode.DeadStores]
+  height = LM_to_uint(hdrbuf, 2);
+  ^        ~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/rdgif.c:406:3: note: Value stored to 'height' is never read
+  height = LM_to_uint(hdrbuf, 2);
+  ^        ~~~~~~~~~~~~~~~~~~~~~
+3 warnings generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/djpeg.c ===
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:674:3: warning: Value stored to 'file_index' is never read [deadcode.DeadStores]
+  file_index = parse_switches(&cinfo, argc, argv, 0, TRUE);
+  ^            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:674:3: note: Value stored to 'file_index' is never read
+  file_index = parse_switches(&cinfo, argc, argv, 0, TRUE);
+  ^            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:710:25: warning: Access to field 'output_file' results in a dereference of a null pointer (loaded from variable 'dest_mgr') [core.NullDereference]
+  dest_mgr->output_file = output_file;
+  ~~~~~~~~              ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:544:3: note: 'dest_mgr' initialized to a null pointer value
+  djpeg_dest_ptr dest_mgr = NULL;
+  ^~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:559:7: note: Assuming 'progname' is not equal to NULL
+  if (progname == NULL || progname[0] == 0)
+      ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:559:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:559:27: note: Assuming the condition is false
+  if (progname == NULL || progname[0] == 0)
+                          ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:559:3: note: Taking false branch
+  if (progname == NULL || progname[0] == 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:589:7: note: Assuming 'strict' is 0
+  if (strict)
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:589:3: note: Taking false branch
+  if (strict)
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:610:7: note: Assuming the condition is false
+  if (file_index < argc - 1) {
+      ^~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:610:3: note: Taking false branch
+  if (file_index < argc - 1) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:617:7: note: Assuming 'file_index' is >= 'argc'
+  if (file_index < argc) {
+      ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:617:3: note: Taking false branch
+  if (file_index < argc) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:628:7: note: Assuming 'outfilename' is equal to NULL
+  if (outfilename != NULL) {
+      ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:628:3: note: Taking false branch
+  if (outfilename != NULL) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:638:7: note: Assuming 'report' is 0
+  if (report || max_scans != 0) {
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:638:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:638:17: note: Assuming 'max_scans' is equal to 0
+  if (report || max_scans != 0) {
+                ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:638:3: note: Taking false branch
+  if (report || max_scans != 0) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:646:7: note: Assuming 'memsrc' is 0
+  if (memsrc) {
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:646:3: note: Taking false branch
+  if (memsrc) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:679:3: note: Control jumps to the 'default' case at line 706
+  switch (requested_fmt) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:708:5: note:  Execution continues on line 710
+    break;
+    ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:710:25: note: Access to field 'output_file' results in a dereference of a null pointer (loaded from variable 'dest_mgr')
+  dest_mgr->output_file = output_file;
+  ~~~~~~~~              ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:820:35: warning: Assigned value is garbage or undefined [core.uninitialized.Assign]
+    progress.pub.completed_passes = progress.pub.total_passes;
+                                  ^ ~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:559:7: note: Assuming 'progname' is not equal to NULL
+  if (progname == NULL || progname[0] == 0)
+      ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:559:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:559:27: note: Assuming the condition is false
+  if (progname == NULL || progname[0] == 0)
+                          ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:559:3: note: Taking false branch
+  if (progname == NULL || progname[0] == 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:589:7: note: Assuming 'strict' is 0
+  if (strict)
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:589:3: note: Taking false branch
+  if (strict)
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:610:7: note: Assuming the condition is false
+  if (file_index < argc - 1) {
+      ^~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:610:3: note: Taking false branch
+  if (file_index < argc - 1) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:617:7: note: Assuming 'file_index' is >= 'argc'
+  if (file_index < argc) {
+      ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:617:3: note: Taking false branch
+  if (file_index < argc) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:628:7: note: Assuming 'outfilename' is equal to NULL
+  if (outfilename != NULL) {
+      ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:628:3: note: Taking false branch
+  if (outfilename != NULL) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:638:7: note: Assuming 'report' is 0
+  if (report || max_scans != 0) {
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:638:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:638:17: note: Assuming 'max_scans' is equal to 0
+  if (report || max_scans != 0) {
+                ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:638:3: note: Taking false branch
+  if (report || max_scans != 0) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:646:7: note: Assuming 'memsrc' is 0
+  if (memsrc) {
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:646:3: note: Taking false branch
+  if (memsrc) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:679:3: note: Control jumps to 'case FMT_TARGA:'  at line 702
+  switch (requested_fmt) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:704:5: note:  Execution continues on line 710
+    break;
+    ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:716:7: note: Assuming 'skip' is 0
+  if (skip) {
+      ^~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:716:3: note: Taking false branch
+  if (skip) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:756:14: note: Assuming 'crop' is 0
+  } else if (crop) {
+             ^~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:756:10: note: Taking false branch
+  } else if (crop) {
+         ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:809:12: note: Assuming field 'output_scanline' is >= field 'output_height'
+    while (cinfo.output_scanline < cinfo.output_height) {
+           ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:809:5: note: Loop condition is false. Execution continues on line 819
+    while (cinfo.output_scanline < cinfo.output_height) {
+    ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:819:7: note: Assuming 'report' is not equal to 0
+  if (report || max_scans != 0)
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:819:14: note: Left side of '||' is true
+  if (report || max_scans != 0)
+             ^
+/workspace/libjpeg-turbo-2.0.90/djpeg.c:820:35: note: Assigned value is garbage or undefined
+    progress.pub.completed_passes = progress.pub.total_passes;
+                                  ^ ~~~~~~~~~~~~~~~~~~~~~~~~~
+3 warnings generated.
+
+=== /workspace/libjpeg-turbo-2.0.90/jpegtran.c ===
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:678:3: warning: Value stored to 'file_index' is never read [deadcode.DeadStores]
+  file_index = parse_switches(&dstinfo, argc, argv, 0, TRUE);
+  ^            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:678:3: note: Value stored to 'file_index' is never read
+  file_index = parse_switches(&dstinfo, argc, argv, 0, TRUE);
+  ^            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:728:31: warning: The right operand of '+' is a garbage value [core.UndefinedBinaryOperatorResult]
+    exit(jsrcerr.num_warnings + jdroperr.num_warnings +
+                              ^ ~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:485:7: note: Assuming 'progname' is not equal to NULL
+  if (progname == NULL || progname[0] == 0)
+      ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:485:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:485:27: note: Assuming the condition is false
+  if (progname == NULL || progname[0] == 0)
+                          ^~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:485:3: note: Taking false branch
+  if (progname == NULL || progname[0] == 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:507:7: note: Assuming 'strict' is 0
+  if (strict)
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:507:3: note: Taking false branch
+  if (strict)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:528:7: note: Assuming the condition is false
+  if (file_index < argc - 1) {
+      ^~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:528:3: note: Taking false branch
+  if (file_index < argc - 1) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:535:7: note: Assuming 'file_index' is >= 'argc'
+  if (file_index < argc) {
+      ^~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:535:3: note: Taking false branch
+  if (file_index < argc) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:546:7: note: Assuming 'icc_filename' is equal to NULL
+  if (icc_filename != NULL) {
+      ^~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:546:3: note: Taking false branch
+  if (icc_filename != NULL) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:575:7: note: Assuming 'report' is 0
+  if (report) {
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:575:3: note: Taking false branch
+  if (report) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:579:7: note: 'report' is 0
+  if (report || max_scans != 0) {
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:579:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:579:17: note: Assuming 'max_scans' is equal to 0
+  if (report || max_scans != 0) {
+                ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:579:3: note: Taking false branch
+  if (report || max_scans != 0) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:586:7: note: Assuming 'dropfilename' is equal to NULL
+  if (dropfilename != NULL) {
+      ^~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:586:3: note: Taking false branch
+  if (dropfilename != NULL) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:610:7: note: Assuming 'dropfilename' is equal to NULL
+  if (dropfilename != NULL) {
+      ^~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:610:3: note: Taking false branch
+  if (dropfilename != NULL) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:626:7: note: Assuming the condition is false
+  if (!jtransform_request_workspace(&srcinfo, &transformoption)) {
+      ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:626:3: note: Taking false branch
+  if (!jtransform_request_workspace(&srcinfo, &transformoption)) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:636:7: note: Assuming 'dropfilename' is equal to NULL
+  if (dropfilename != NULL) {
+      ^~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:636:3: note: Taking false branch
+  if (dropfilename != NULL) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:662:7: note: Assuming 'fp' is equal to 'stdin'
+  if (fp != stdin)
+      ^~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:662:3: note: Taking false branch
+  if (fp != stdin)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:666:7: note: Assuming 'outfilename' is equal to NULL
+  if (outfilename != NULL) {
+      ^~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:666:3: note: Taking false branch
+  if (outfilename != NULL) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:689:7: note: 'icc_profile' is equal to NULL
+  if (icc_profile != NULL)
+      ^~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:689:3: note: Taking false branch
+  if (icc_profile != NULL)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:702:7: note: Assuming 'dropfilename' is equal to NULL
+  if (dropfilename != NULL) {
+      ^~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:702:3: note: Taking false branch
+  if (dropfilename != NULL) {
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:711:7: note: Assuming 'fp' is equal to 'stdout'
+  if (fp != stdout)
+      ^~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:711:3: note: Taking false branch
+  if (fp != stdout)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:714:7: note: 'drop_file' is equal to NULL
+  if (drop_file != NULL)
+      ^~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:714:3: note: Taking false branch
+  if (drop_file != NULL)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:718:7: note: Assuming 'report' is 0
+  if (report)
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:718:3: note: Taking false branch
+  if (report)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:720:7: note: 'report' is 0
+  if (report || max_scans != 0)
+      ^~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:720:7: note: Left side of '||' is false
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:720:17: note: Assuming 'max_scans' is equal to 0
+  if (report || max_scans != 0)
+                ^~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:720:3: note: Taking false branch
+  if (report || max_scans != 0)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:727:7: note: Assuming 'dropfilename' is not equal to NULL
+  if (dropfilename != NULL)
+      ^~~~~~~~~~~~~~~~~~~~
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:727:3: note: Taking true branch
+  if (dropfilename != NULL)
+  ^
+/workspace/libjpeg-turbo-2.0.90/jpegtran.c:728:31: note: The right operand of '+' is a garbage value
+    exit(jsrcerr.num_warnings + jdroperr.num_warnings +
+                              ^ ~~~~~~~~~~~~~~~~~~~~~
+2 warnings generated.

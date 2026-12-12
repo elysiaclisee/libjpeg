@@ -13,6 +13,13 @@ afl_out/
 afl_out_v2/
 evidence/tv2/afl_exp_*/
 evidence/tv2/afl_exp_*_run.log
+evidence/tv2/afl_30min_prog_dict/
+
+# Compiled bug harnesses
+bugs/bin/
+
+# Word lock files
+~$*
 
 # Crash dumps
 crashes/*

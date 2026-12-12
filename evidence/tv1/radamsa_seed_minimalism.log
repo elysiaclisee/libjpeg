@@ -1,0 +1,20 @@
+Black-Box Mutation Seed Minimalism Experiment (Radamsa + build-asan/cjpeg 2.0.90)
+Target Bug: A1 (CVE-2021-20205, 0-width GIF division by zero at jmemmgr.c:457 / rdgif.c:504)
+Budget per seed: 500 deterministic Radamsa mutations (-s 1..500)
+--------------------------------------------------------------------------------
+Seed: sample.gif
+  Size (bytes):            35
+  Width-field density:     2 / 35 = 5.7143%
+  Iterations run:          500
+  Crashes (A1 FPE hits):   1 / 500
+  First crash iteration:   217 (at 18159 ms)
+  Total time:              45838 ms (10.91 exec/s)
+
+Seed: large_64x64.gif
+  Size (bytes):            5462
+  Width-field density:     2 / 5462 = 0.0366%
+  Iterations run:          500
+  Crashes (A1 FPE hits):   0 / 500
+  First crash iteration:   None (at 0 ms)
+  Total time:              46902 ms (10.66 exec/s)
+

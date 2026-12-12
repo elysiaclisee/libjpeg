@@ -20,20 +20,19 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     valgrind \
     gdb \
+    cppcheck \
     python3 \
     python3-pip \
     unzip \
     afl++ \
     && rm -rf /var/lib/apt/lists/*
 
-# Build and install zzuf from source
-RUN git clone --depth 1 https://github.com/samhocevar/zzuf.git /tmp/zzuf \
-    && cd /tmp/zzuf \
-    && ./bootstrap \
-    && ./configure \
-    && make -j$(nproc) \
-    && make install \
-    && rm -rf /tmp/zzuf
+# Install ESBMC v8.8 (Bounded Model Checker)
+RUN wget -q https://github.com/esbmc/esbmc/releases/download/v8.8/esbmc-linux.zip -O /tmp/esbmc.zip \
+    && unzip -q /tmp/esbmc.zip -d /opt/esbmc \
+    && ln -sf "$(find /opt/esbmc -type f -name esbmc | head -n1)" /usr/local/bin/esbmc \
+    && chmod +x /usr/local/bin/esbmc \
+    && rm -f /tmp/esbmc.zip
 
 # Build and install Radamsa
 RUN git clone --depth 1 https://gitlab.com/akihe/radamsa.git /tmp/radamsa \

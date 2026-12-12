@@ -14,13 +14,15 @@ compile_version() {
     mkdir -p "${build_dir}"
     cd "${build_dir}"
 
-    # Use Clang with ASan flags
-    # -DWITH_SIMD=0 is recommended when using AddressSanitizer with libjpeg-turbo
-    # to avoid false positives or SIMD assembly bypassing C memory checks.
+    # Use GCC with ASan + UBSan flags at -O1 (avoids Clang WSL2 ASLR flake and -O3 folding)
+    # -DWITH_SIMD=0 forces execution through pure C paths so sanitizers can track memory accesses.
+    local san_flags="-fsanitize=address,undefined -fno-sanitize-recover=all -g -O1 -fno-omit-frame-pointer"
     cmake -G "Unix Makefiles" \
-        -DCMAKE_C_COMPILER=clang \
-        -DCMAKE_C_FLAGS="-fsanitize=address -g -O1 -fno-omit-frame-pointer" \
-        -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address" \
+        -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+        -DCMAKE_C_COMPILER=gcc \
+        -DCMAKE_C_FLAGS="${san_flags}" \
+        -DCMAKE_C_FLAGS_RELWITHDEBINFO="${san_flags}" \
+        -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address,undefined" \
         -DENABLE_SHARED=OFF \
         -DENABLE_STATIC=ON \
         -DWITH_SIMD=0 \

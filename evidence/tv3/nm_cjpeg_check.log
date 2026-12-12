@@ -1,0 +1,5 @@
+=== [1] PROVE CLI UNREACHABILITY OF tjLoadImage() ===
+$ nm -C /workspace/libjpeg-turbo-2.0.90/build-asan/cjpeg-static | grep -c tjLoadImage
+Matches in cjpeg-static: 0
+$ nm -C /workspace/libjpeg-turbo-2.0.90/build-asan/djpeg-static | grep -c tjLoadImage
+Matches in djpeg-static: 0

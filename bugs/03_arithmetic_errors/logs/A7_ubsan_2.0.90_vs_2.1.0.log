@@ -1,0 +1,22 @@
+=== PDF #14: rdbmp.c UBSan & rdppm.c Valgrind (2.0.90 vs 2.1.0) ===
+--- rdbmp 2.0.90 (ASan+UBSan) ---
+/workspace/libjpeg-turbo-2.0.90/rdbmp.c:578:38: runtime error: signed integer overflow: 715827883 * 3 cannot be represented in type 'int'
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /workspace/libjpeg-turbo-2.0.90/rdbmp.c:578:38 in 
+/workspace/libjpeg-turbo-2.0.90/rdbmp.c:634:27: runtime error: signed integer overflow: 715827883 * 3 cannot be represented in type 'int'
+SUMMARY: UndefinedBehaviorSanitizer: undefined-behavior /workspace/libjpeg-turbo-2.0.90/rdbmp.c:634:27 in 
+Insufficient memory (case 9)
+EXIT_BMP_2090=1
+--- rdbmp 2.1.0 (ASan+UBSan) ---
+EXIT_BMP_210=139
+--- rdppm 2.0.90 (Valgrind) ---
+==2264== Use of uninitialised value of size 8
+==2264==    by 0x111167: jinit_read_ppm (rdppm.c:748)
+==2264== Use of uninitialised value of size 8
+==2264==    by 0x111167: jinit_read_ppm (rdppm.c:748)
+==2264== Use of uninitialised value of size 8
+==2264==    by 0x111167: jinit_read_ppm (rdppm.c:748)
+==2264== Use of uninitialised value of size 8
+==2264==    by 0x111167: jinit_read_ppm (rdppm.c:748)
+==2264== ERROR SUMMARY: 16 errors from 4 contexts (suppressed: 0 from 0)
+--- rdppm 2.1.0 (Valgrind) ---
+==2267== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
