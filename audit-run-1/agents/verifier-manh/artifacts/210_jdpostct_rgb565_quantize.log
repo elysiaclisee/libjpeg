@@ -1,0 +1,19 @@
+=== CHECK 2: 2.1.0 JCS_RGB565 + quantize_colors ===
+--- 1-pass Valgrind ---
+==1139== Use of uninitialised value of size 8
+==1139==    at 0x115EE1: quantize_fs_dither (jquant1.c:678)
+==1139==    by 0x113B5C: post_process_1pass (jdpostct.c:150)
+==1139==    by 0x113D95: jinit_d_post_controller (jdpostct.c:288)
+==1139== Use of uninitialised value of size 8
+==1139==    at 0x115E2E: quantize_fs_dither (jquant1.c:678)
+==1139==    by 0x113B5C: post_process_1pass (jdpostct.c:150)
+==1139==    by 0x113D95: jinit_d_post_controller (jdpostct.c:288)
+==1139== Use of uninitialised value of size 8
+==1139==    at 0x115EE1: quantize_fs_dither (jquant1.c:678)
+==1139==    by 0x113B5C: post_process_1pass (jdpostct.c:150)
+==1139==    by 0x113D95: jinit_d_post_controller (jdpostct.c:288)
+==1139== Use of uninitialised value of size 8
+==1139==    at 0x115E2E: quantize_fs_dither (jquant1.c:678)
+==1139==    by 0x113B5C: post_process_1pass (jdpostct.c:150)
+==1139==    by 0x113D95: jinit_d_post_controller (jdpostct.c:288)
+==1139== ERROR SUMMARY: 33823 errors from 4 contexts (suppressed: 0 from 0)

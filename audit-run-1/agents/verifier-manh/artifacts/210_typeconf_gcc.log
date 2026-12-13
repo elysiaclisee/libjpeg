@@ -1,0 +1,2 @@
+=== 2.1.0 jdapistd.c crop + merged upsample type confusion ===
+sizeof(my_upsampler)=256; bytes corrupted past offset 88 (outside my_merged_upsampler) in JPOOL_IMAGE slab: 36

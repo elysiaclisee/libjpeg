@@ -1,0 +1,25 @@
+=== SO SÁNH AFL++ 1 PHÚT vs 30 PHÚT (cùng seed seeds_jpeg + cùng dict jpeg.dict) ===
+--- afl_exp_1min ---
+run_time          : 60
+execs_done        : 16454
+execs_per_sec     : 274.16
+corpus_count      : 343
+stability         : 100.00%
+bitmap_cvg        : 20.74%
+saved_crashes     : 1
+saved_hangs       : 0
+edges_found       : 1148
+total_edges       : 5534
+
+--- afl_exp_30min ---
+run_time          : 1800
+execs_done        : 454192
+execs_per_sec     : 252.32
+corpus_count      : 1148
+stability         : 100.00%
+bitmap_cvg        : 28.66%
+saved_crashes     : 44
+saved_hangs       : 10
+edges_found       : 1586
+total_edges       : 5534
+

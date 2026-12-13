@@ -21,3 +21,15 @@ crashes/*
 # OS generated files
 .DS_Store
 Thumbs.db
+
+# Build directories tạo thêm trong quá trình verify
+build_2090_ubsan/
+build_2090_valgrind/
+build_210/
+build_asan_210/
+build_plain_210/
+static_out/
+
+# Binary đã biên dịch trong scratch (chỉ giữ source .c)
+audit-run-1/agents/verifier-manh/scratch/t_*
+!audit-run-1/agents/verifier-manh/scratch/*.c

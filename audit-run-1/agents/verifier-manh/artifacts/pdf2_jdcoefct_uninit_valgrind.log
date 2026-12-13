@@ -1,0 +1,17 @@
+=== PDF #2: Valgrind jdcoefct.c uninit prev_coef_bits_latch ===
+--- 2.0.90 ---
+==1126== Conditional jump or move depends on uninitialised value(s)
+==1126==    at 0x132AD7: decompress_smooth_data (jdcoefct.c:527)
+==1126== Conditional jump or move depends on uninitialised value(s)
+==1126==    at 0x13318A: decompress_smooth_data (jdcoefct.c:614)
+==1126== Conditional jump or move depends on uninitialised value(s)
+==1126==    at 0x1333F3: decompress_smooth_data (jdcoefct.c:634)
+==1126== Conditional jump or move depends on uninitialised value(s)
+==1126==    at 0x133655: decompress_smooth_data (jdcoefct.c:654)
+==1126== Conditional jump or move depends on uninitialised value(s)
+==1126==    at 0x13385B: decompress_smooth_data (jdcoefct.c:672)
+==1126== Conditional jump or move depends on uninitialised value(s)
+==1126==    at 0x133A5E: decompress_smooth_data (jdcoefct.c:691)
+==1126== ERROR SUMMARY: 213 errors from 6 contexts (suppressed: 0 from 0)
+--- 2.1.0 ---
+==1129== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)

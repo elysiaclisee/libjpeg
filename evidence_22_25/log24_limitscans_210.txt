@@ -1,0 +1,1 @@
+rc=-1 | err=Progressive JPEG image has more than 500 scans
